@@ -73,6 +73,7 @@
   }
   .screen {display:none;place-items:center;text-align:center;background:color-mix(in srgb,var(--night) 60%,transparent)}
   .screen.show {display:grid}
+  body:has(#title.show,#over.show)>canvas {pointer-events:none}
   .screen>div {padding:4vh 5vh;background:var(--panel);box-shadow:0 0 40px color-mix(in srgb,var(--violet) 27%,transparent);border:1px solid var(--violet);border-radius:1.3vh}
   .screen h1 {font-style:italic;font-weight:1000;font-size:min(7vh,9vw);letter-spacing:.02em;margin:0 0 .35em}
   .screen p {font-size:min(2.4vh,3.8vw);margin:.55em 0}
@@ -127,7 +128,7 @@
     max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #settings .gameVersion {display:block;text-align:center;margin-top:1em;font-size:.78em;overflow-wrap:anywhere}
   #title>div {position:absolute;top:56%;width:100%;border:0;box-shadow:none;padding:0;background:none}
-  #launch {display:inline-flex;align-items:center;justify-content:center;gap:calc(1.8 * var(--u));font:bold italic calc(3.2 * var(--u)) 'Liberation Sans',sans-serif;letter-spacing:.045em;
+  #launch {display:inline-flex;align-items:center;justify-content:center;gap:calc(1.8 * var(--u));font:bold italic calc(3.2 * var(--u)) 'Liberation Sans',sans-serif;letter-spacing:.045em;border:0;border-radius:0;
     color:var(--night);background:linear-gradient(to bottom, var(--sun),var(--gold));height:calc(7.7 * var(--u));padding:0 calc(4.6 * var(--u));transform:skewX(-11deg);
     clip-path:polygon(0 28%,5% 0,100% 0,100% 72%,95% 100%,0 100%);box-shadow:inset 0 .33vh 0 #fff9,inset 0 -.55vh 0 #0003}
   .launch-wrap {filter:drop-shadow(0 0 1.6vh color-mix(in srgb,var(--gold) 32%,transparent))}
@@ -286,7 +287,7 @@
 </div>
 <div id="title" class="screen show" aria-label="BREAKOUT PARTY. Free the parrots."><div>
   <p class="mission">CATCH THE <b>PARROTS!</b></p>
-  <div class="launch-wrap"><div id="launch"><b><svg viewBox="0 0 32 24"><path d="M1 1h9l9 11-9 11H1l9-11zM14 1h9l9 11-9 11h-9l9-11z"/></svg>LAUNCH</b><small>SPACE</small></div></div>
+  <div class="launch-wrap"><button id="launch"><b><svg viewBox="0 0 32 24"><path d="M1 1h9l9 11-9 11H1l9-11zM14 1h9l9 11-9 11h-9l9-11z"/></svg>LAUNCH</b><small>SPACE</small></button></div>
   <p class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> or <svg viewBox="0 0 18 24"><rect x="2" y="1" width="14" height="22" rx="7"/><path d="M9 5V10"/></svg> to move</p>
   <div class="types" id="titleTypes"></div>
 </div></div>
@@ -309,7 +310,7 @@
   <p id="over-detail"></p>
   <p id="over-best" class="key"></p>
   <div id="overScores"></div>
-  <p class="replay"><kbd>SPACE</kbd>PLAY AGAIN</p>
+  <button id="replay" class="replay"><kbd>SPACE</kbd>PLAY AGAIN</button>
 </div></div>
 
 <div id="soundTools" hidden>
@@ -734,7 +735,7 @@ const types=[
   {name:'Le Pierre',perk:'+5% pierce · max 95%',color:gold,shade:27,wing:19,crest:26,hat:1,eyes:3,beak:1},
   {name:'TURBO TURBO',perk:'+5% speed & points',color:pink,shade:0,wing:91,crest:3,hat:4,eyes:0,beak:2},
   {name:'SPLASH',perk:'+10% blast radius',color:ice,shade:55,wing:65,crest:53,hat:10,eyes:4,beak:1},
-  {name:'WOBBLY',perk:'More ball wobble',color:violet,shade:82,wing:76,crest:88,hat:7,eyes:6,beak:2},
+  {name:'WOBBLY',perk:'WOBBLE WOBBLE',color:violet,shade:82,wing:76,crest:88,hat:7,eyes:6,beak:2},
   {name:'FORKY',perk:'+5% split · max 95%',color:tint('orange',.61,-4),shade:13,wing:5,crest:22,hat:13,eyes:1,beak:0}
 ];
 const [partyParrot,big,pierce,turbo,splash,wobbly,fork]=types;
@@ -3160,6 +3161,53 @@ function fireworkLayer(dt,w,h){
     g.restore();
   }
 }
+const shieldHits=[],phaseColors=[hues[0],hues[3],hues[5]];
+const phaseDuration=.43;
+// The rail flexes only in the overlay. Its collision plane stays fixed.
+function shieldPath(g,start,end,y,unit,channel=0){
+  if(end<=start)return;
+  if(!shieldHits.length){g.moveTo(start,y);g.lineTo(end,y);return}
+  const steps=Math.ceil((end-start)/(unit*.005));
+  let drawing=false;
+  for(let i=0;i<=steps;i++){
+    const x=start+(end-start)*i/steps;
+    let offset=0,energy=0;
+    for(const hit of shieldHits){
+      const age=elapsed-hit.at;
+      const d=Math.abs(x-hit.px)/unit-age*.68;
+      if(Math.abs(d)>.115)continue;
+      const envelope=(1-age/phaseDuration)**2*smooth(1-Math.abs(d)/.115);
+      energy+=envelope;
+      offset+=envelope*Math.cos(88*d+channel*1.6);
+    }
+    if(channel&&energy<.015){drawing=false;continue}
+    const py=y+unit*clamp(offset,-1,1)*(channel?.026:.014);
+    if(drawing)g.lineTo(x,py);else g.moveTo(x,py);
+    drawing=true;
+  }
+}
+function shieldSparks(g,hit,y,unit){
+  const age=elapsed-hit.at;
+  const flash=1-smooth(age/.14);
+  if(flash)radial(g,hit.px,y,unit*.065,unit*.024,white,flash);
+  // Stagger the pixel trails without consuming the game's random sequence.
+  for(let i=0;i<12;i++){
+    const seed=i*2.4+hit.at*13;
+    const life=.32+.09*Math.sin(seed);
+    const angle=(i-5.5)*.205+.08*Math.cos(seed);
+    const speed=unit*(.54+.19*Math.cos(seed*3));
+    g.fillStyle=phaseColors[i%3];
+    for(let j=0;j<3;j++){
+      const t=age-j*.012;
+      if(t<0||t>=life)continue;
+      const x=hit.px+Math.sin(angle)*speed*t;
+      const py=y-Math.cos(angle)*speed*t+unit*.91*t*t;
+      const size=Math.max(1,Math.round(unit*(.006-.0015*j)*(1-.65*t/life)));
+      g.globalAlpha=(1-smooth(t/life))*(1-.38*j);
+      g.fillRect(Math.round(x-size/2),Math.round(py-size/2),size,size);
+    }
+  }
+}
 function drawShield(w,h){
   const g=ctx,unit=Math.min(w,h);
   // A soft spectrum around the perimeter leaves the playfield clear.
@@ -3182,9 +3230,24 @@ function drawShield(w,h){
   }
   // Keep the actual paddle and its golden egg charge legible.
   const mid=(1+batX*paddleProjection)*w/2,half=batW*paddleProjection*w/4;
-  g.beginPath();
-  g.moveTo(x1,y);g.lineTo(Math.max(x1,mid-half),y);
-  g.moveTo(Math.min(x2,mid+half),y);g.lineTo(x2,y);
+  while(shieldHits.length&&elapsed-shieldHits[0].at>=phaseDuration)shieldHits.shift();
+  for(const hit of shieldHits)hit.px=x1+(x2-x1)*(hit.x/W+1)/2;
+  const trace=channel=>{
+    g.beginPath();
+    shieldPath(g,x1,mid-half,y,unit,channel);
+    shieldPath(g,mid+half,x2,y,unit,channel);
+  };
+  if(shieldHits.length){
+    g.globalCompositeOperation='lighter';
+    g.lineWidth=unit*.003;
+    for(let i=0;i<3;i++){
+      trace(i+1);
+      g.strokeStyle=phaseColors[i];g.globalAlpha=alpha*.8;g.stroke();
+    }
+    for(const hit of shieldHits)shieldSparks(g,hit,y,unit);
+    g.globalCompositeOperation='source-over';
+  }
+  trace(0);
   g.strokeStyle=rail;
   for(const [size,opacity] of [[.022,.19],[.009,.35],[.004,1]]){
     g.globalAlpha=alpha*opacity;g.lineWidth=thickness*size;g.stroke();
@@ -3377,6 +3440,7 @@ function build(){
     if(e.code==='KeyH'&&!e.repeat)dialog.close();
   });
   $('preview').onclick=()=>tap('KeyT');
+  $('launch').onclick=$('replay').onclick=()=>tap('Space');
   setupSettings(tap);
   $('nextWave').onclick=()=>tap('Space');
   $('guide').onclick=$('pauseGuide').onclick=$('closeGuide').onclick=()=>tap('Slash');
@@ -3443,6 +3507,7 @@ function forkBall(source){
   burst(source.x,source.z,fork.color,8);cue('fork',source.x);
 }
 function serve(){
+  shieldHits.length=0;
   shieldTime=rushSteps=0;clearEggs();clearRescues();
   // Retain reusable meshes, but leave the last wave's branch pool behind.
   let kept=0;
@@ -3699,6 +3764,8 @@ function shieldBounce(b){
   const angle=clamp(b.dx*.54-.53*b.x/W,-1,1);
   b.dx=Math.sin(angle);b.dz=-Math.cos(angle);
   b.z=PZ-.36-R;chain=0;
+  if(shieldHits.length>=8)shieldHits.shift();
+  shieldHits.push({x:b.x,at:elapsed});
   burst(b.x,b.z,partyParrotPlumage.color,6+Math.round(15*partyDrive));cue('shield',b.x);
 }
 function pickRescuer(){
