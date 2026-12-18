@@ -1,25 +1,25 @@
 #analytics {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, 92vw);
+  padding: clamp(18px, 4vmin, 28px);
   background: var(--night);
   color: white;
   border: 1px solid var(--violet);
-  border-radius: .6em;
-  font: 600 clamp(12px, 1.8vh, 16px)/1.3 "Liberation Sans", sans-serif;
-  max-width: 94vw;
-  padding: .6em .9em;
+  border-radius: 16px;
+  box-shadow: 0 0 42px color-mix(in srgb, var(--violet) 36%, transparent);
   text-align: center;
 }
 #analytics[open] {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .75em;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
 }
-#analytics:not(:modal) {
-  position: fixed;
-  inset: auto 0 6.7vh;
-  margin: 0 auto;
-}
-#analytics::backdrop { background: #000a }
+#analytics::backdrop { background: color-mix(in srgb, var(--night) 73%, transparent) }
+#analytics span { grid-column: 1 / -1; text-wrap: balance }
+#cookieQuestion { outline: none; font: 900 italic clamp(19px, 3vmin, 23px)/1.2 "Liberation Sans", sans-serif }
+#cookieDetails { color: var(--soft); font-size: 15px; line-height: 1.4; margin-bottom: 6px }
 #privacy, #analytics button {
   cursor: pointer;
   background: var(--night);
@@ -29,18 +29,14 @@
   font: bold clamp(12px, 1.65vh, 16px) monospace;
   padding: .45em .8em;
 }
-#privacy:hover, #analytics button:hover { color: white }
+#analytics button { min-height: 46px; font-size: 16px }
+#privacy:hover, #analytics button:hover, #analytics button:focus-visible {
+  color: white;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--ice) 40%, transparent);
+}
 #privacy { position: fixed; top: 12vh; left: 3.4vw }
-#title:not(.show) ~ #analytics:not(:modal),
 #title:not(.show) ~ #over:not(.show) ~ #privacy,
-#title.show ~ #privacy:has(+ #analytics[open]) { display: none }
+#privacy:has(+ #analytics[open]) { display: none }
 @media (max-aspect-ratio: 9/10) {
   #privacy { top: 15vh }
-}
-@media (max-width: 650px) {
-  #analytics { flex-wrap: wrap; max-width: 90vw }
-  #analytics span { width: 100% }
-}
-@media (max-height: 675px), (max-aspect-ratio: 1/1) {
-  #analytics:not(:modal) { inset: 20vh 0 auto }
 }

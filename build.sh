@@ -2,6 +2,26 @@
 set -eu
 cd "$(dirname "$0")"
 
+# A plain build (including GitHub Pages) always reuses the recorded version.
+version=$(cat VERSION)
+if ! printf '%s\n' "$version" | awk -F '[.]' '
+    NR != 1 || NF != 3 { exit 1 }
+    { for (i = 1; i <= 3; i++) if ($i !~ /^(0|[1-9][0-9]*)$/) exit 1 }
+'; then
+    echo "Expected MAJOR.MINOR.PATCH in VERSION" >&2
+    exit 1
+fi
+IFS=. read -r major minor patch <<EOF
+$version
+EOF
+case "$#:${1-}" in
+    0:) ;;
+    1:patch) version="$major.$minor.$((patch + 1))" ;;
+    1:minor) version="$major.$((minor + 1)).0" ;;
+    1:major) version="$((major + 1)).0.0" ;;
+    *) echo "Usage: ./build.sh [patch|minor|major]" >&2; exit 1 ;;
+esac
+
 # Use the public directory URL for social crawlers when the host is known.
 base=./
 if [ -n "${SITE_URL:-}" ]; then
@@ -19,6 +39,10 @@ fi
 game=src/breakout-party
 if ! grep -Fq 'src="../three.min.js"' "$game/index.html"; then
     echo "Expected the Game Vibes Three.js script in $game/index.html" >&2
+    exit 1
+fi
+if ! grep -q 'GAME_VERSION.*__DEV__' "$game/index.html"; then
+    echo "Missing GAME_VERSION placeholder in $game/index.html" >&2
     exit 1
 fi
 
@@ -65,6 +89,7 @@ EOF
 fi
 
 sed -e 's|src="\.\./three\.min\.js"|src="./three.min.js"|g' \
+    -e "/GAME_VERSION/s|__DEV__|$version|" \
     -e 's|to go back to Game Vibes|to go back to the previous page|' \
     -e '/<meta name="description"/d' \
     -e "/<title>/r $output/meta.html" \
@@ -74,4 +99,7 @@ rm "$output/meta.html"
 chmod 755 "$output"
 rm -rf build
 mv "$output" build
-echo "Built build/index.html"
+if [ "$#" -eq 1 ]; then
+    printf '%s\n' "$version" > VERSION
+fi
+echo "Built build/index.html (version $version)"

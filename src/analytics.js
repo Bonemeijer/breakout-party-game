@@ -2,7 +2,14 @@
   const container = document.currentScript.dataset.container;
   const key = 'breakout-party:analytics';
   let choice;
-  try { choice = localStorage.getItem(key); } catch {}
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved === 'yes') choice = 'yes';
+    if (saved === 'no') localStorage.removeItem(key); // Older builds persisted refusals.
+  } catch {}
+  try {
+    if (sessionStorage.getItem(key) === 'no') choice = 'no';
+  } catch {}
 
   function gtag() { window.dataLayer.push(arguments); }
   function forward({detail}) {
@@ -43,30 +50,44 @@
   settings.textContent = 'Privacy';
   const panel = document.createElement('dialog');
   panel.id = 'analytics';
-  panel.setAttribute('aria-label', 'Analytics preferences');
+  // Focus the question so a launch key cannot choose either answer.
+  panel.setAttribute('aria-labelledby', 'cookieQuestion');
+  panel.setAttribute('aria-describedby', 'cookieDetails');
   panel.innerHTML = `
-    <span>Allow partycookies to measure visits, gameplay and scores?</span>
+    <span id="cookieQuestion" tabindex="-1" autofocus>Allow partycookies to measure visits, gameplay and scores?</span>
+    <span id="cookieDetails">If you allow cookies, we share this data with Google Analytics. You can change your choice under Privacy.</span>
     <button value="no">Decline</button>
     <button value="yes">Allow</button>`;
   document.body.append(settings, panel);
 
-  // The initial prompt is non-modal. Launching without a choice leaves tracking off.
   settings.onclick = () => {
-    panel.close();
+    panel.removeAttribute('closedby');
     panel.showModal();
   };
   panel.onclose = () => settings.blur();
-  panel.onkeydown = settings.onkeydown = event => event.stopPropagation();
+  // The game's shortcuts listen on window, including when focus leaves a button.
+  document.addEventListener('keydown', event => {
+    if (panel.open && panel.hasAttribute('closedby') && event.key === 'Escape') event.preventDefault();
+    if (panel.open || event.target === settings) event.stopPropagation();
+  });
   panel.onclick = event => {
     if (event.target.tagName !== 'BUTTON') return;
     panel.close();
     const next = event.target.value;
-    if (choice === next) return;
-    try { localStorage.setItem(key, next); } catch {}
-    if (next === 'yes') enable();
-    else if (choice === 'yes') disable();
+    if (next === 'yes') {
+      try { sessionStorage.removeItem(key); } catch {}
+      try { localStorage.setItem(key, 'yes'); } catch {}
+      if (choice !== 'yes') enable();
+    } else {
+      try { localStorage.removeItem(key); } catch {}
+      try { sessionStorage.setItem(key, 'no'); } catch {}
+      if (choice === 'yes') disable();
+    }
     choice = next;
   };
   if (choice === 'yes') enable();
-  else if (choice !== 'no') panel.open = true;
+  else if (choice !== 'no') {
+    panel.setAttribute('closedby', 'none');
+    panel.showModal();
+  }
 })();

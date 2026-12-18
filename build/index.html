@@ -69,6 +69,8 @@
   .types b {display:block;font:1000 italic 1.12em/1.35 "Liberation Sans",sans-serif;letter-spacing:.045em;color:var(--bird)}
   .screen .rule {font:bold min(1.9vh,2.1vw) "Liberation Sans",sans-serif;margin:1.55vh auto;color:var(--soft);text-shadow:0 2px 4px var(--night)}
   #paused>div {padding:4vh 3vw}
+  #pauseActions {display:flex;justify-content:center;flex-wrap:wrap;gap:.65em;font-size:clamp(13px,2.1vmin,18px)}
+  #pauseActions button {min-height:44px}
   @media(max-aspect-ratio: 4/5) {
     .types {grid-template-columns:repeat(2,1fr);width:min(69vh,88vw);font-size:min(1.36vh,2.5vw);margin-top:1.2vh}
     .types>div:nth-child(n) {grid-column:span 1}
@@ -100,14 +102,14 @@
     font:bold calc(1.48 * var(--u)) monospace;letter-spacing:.065em;padding:.3em .6em;margin-top:.32em}
   #openScores b {color:var(--ice);margin-right:.6em}
   #openScores:hover,#openScores:focus-visible {border-color:var(--ice);box-shadow:0 0 .85em color-mix(in srgb,var(--ice) 48%,transparent)}
-  #over>div,#scoreDialog {width:min(74vh,93vw);padding:3vh 3.2vmin;color:white;text-align:center;border:1px solid var(--violet);
+  #over>div,#scoreDialog {width:min(84vh,95vw);padding:3vh 2.5vmin;color:white;text-align:center;border:1px solid var(--violet);
     border-radius:1.3vh;background:var(--panel);box-shadow:0 0 5vh color-mix(in srgb,var(--violet) 27%,transparent)}
   #scoreDialog::backdrop {background:rgb(0 0 0 / .6)}
   #over-title {font-size:min(5.5vh,8vw);margin-bottom:.22em}
   #over-detail,#over-best {font-size:min(2.1vh,3.55vw);margin:.42em 0}
   #over-best:empty {display:none}
   #over-best {color:var(--sun);font-weight:bold}
-  #leaderboard {font-size:min(2.1vh,3.35vw);font-variant-numeric:tabular-nums}
+  #leaderboard {font-size:min(2.1vh,3.1vw);font-variant-numeric:tabular-nums}
   #leaderboard h2 {display:flex;align-items:center;gap:.6em;margin:1.05em 0 .45em;color:var(--sun);font-size:1.28em;letter-spacing:.09em;font-style:italic}
   #leaderboard h2::before,#leaderboard h2::after {content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
   #leaderboard h2::after {transform:scaleX(-1)}
@@ -118,6 +120,7 @@
   #leaderboard th:last-child,#leaderboard td:last-child {text-align:right;padding-right:.8em}
   #leaderboard td:last-child {font:bold 1.07em monospace;letter-spacing:.04em}
   #leaderboard td:nth-child(2) {color:var(--soft);font-size:.86em}
+  #leaderboard td:nth-child(3) {font:.82em monospace;color:var(--ice);max-width:10em;overflow:hidden;text-overflow:ellipsis}
   #leaderboard tbody tr {background:color-mix(in srgb,var(--violet) 10%,transparent)}
   #leaderboard tbody tr:first-child {color:var(--sun)}
   #leaderboard tr.current {color:white;background:linear-gradient(100deg,color-mix(in srgb,var(--pink) 43%,var(--night)),color-mix(in srgb,var(--violet) 36%,var(--night)));box-shadow:inset .2em 0 var(--pink)}
@@ -128,6 +131,11 @@
   #closeScores {cursor:pointer;background:none;padding:.46em 1em;border:1px solid currentColor;border-radius:.38em}
   #over .replay kbd {margin-right:.7em;color:var(--sun)}
   #title {background:none}
+  .gameVersion {color:var(--soft);font:600 clamp(10px,1.52vmin,16px) monospace;letter-spacing:.03em;text-shadow:0 1px 4px var(--night)}
+  #waveInfo {position:absolute;bottom:max(.5vh,env(safe-area-inset-bottom));display:grid;justify-items:start;gap:.22vh}
+  #waveInfo .gameVersion {font-size:clamp(9px,1.35vmin,14px);line-height:1;text-transform:none;opacity:.8;
+    max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #settings .gameVersion {display:block;text-align:center;margin-top:1em;font-size:.78em;overflow-wrap:anywhere}
   #title>div {position:absolute;top:56%;width:100%;border:0;box-shadow:none;padding:0;background:none}
   #launch {display:inline-flex;align-items:center;justify-content:center;gap:calc(1.8 * var(--u));font:bold italic calc(3.2 * var(--u)) 'Liberation Sans',sans-serif;letter-spacing:.045em;
     color:var(--night);background:linear-gradient(to bottom, var(--sun),var(--gold));height:calc(7.7 * var(--u));padding:0 calc(4.6 * var(--u));transform:skewX(-11deg);
@@ -147,6 +155,27 @@
   #tips b {color:var(--ice);margin-right:.5em}
   #status.pickup {top:11.5%;font-size:calc(2.23 * var(--u));color:var(--sun)}
   #effects {color:var(--ice);font-size:min(1.96vh,1.58vw)}
+  #eggHud {position:absolute;bottom:1.35vh;left:46%;transform:translateX(-50%);display:flex;align-items:center;
+    gap:.62em;white-space:nowrap;padding:.32em .85em;border:1px solid var(--gold);border-radius:.6em;
+    background:var(--panel);box-shadow:0 0 1em color-mix(in srgb,var(--gold) 23%,transparent);
+    font:bold min(1.8vh,1.26vw) monospace;color:var(--sun)}
+  #eggHud svg {height:1.68em;width:1.4em}
+  #eggCount {font-size:1.38em;margin-left:-.3em}
+  #eggClock {color:var(--ice);padding-right:.72em;border-right:1px solid var(--muted)}
+  #eggFire {color:white}
+  #eggFire b {color:var(--sun);font:1000 italic 1.15em "Liberation Sans",sans-serif}
+  #eggFire kbd {border-color:var(--gold);color:var(--sun)}
+  #eggFire .touch {display:none}
+  @media(pointer:coarse) {
+    #eggFire .keyboard {display:none}
+    #eggFire .touch {display:inline}
+  }
+  @media(max-aspect-ratio:8/5) {
+    #eggHud {left:41%}
+  }
+  @media(max-aspect-ratio:6/5) {
+    #eggHud {left:50%;bottom:7.5vh;font-size:min(2.2vh,3.05vw)}
+  }
   [hidden] {display:none!important}
   @media(max-aspect-ratio: 3/2) {
     .bottom {bottom:2vh}
@@ -251,9 +280,18 @@
     </defs>
     <g id="wordmark" transform="translate(22 11) skewX(-12)" fill-rule="evenodd" stroke-linejoin="round"></g>
   </svg>
-  <div class="bottom left" id="wave"><span class="label">Wave</span><span id="number">01</span><span id="supply">Spawned<span id="spawned"></span></span></div>
+  <div class="left" id="waveInfo">
+    <div id="wave"><span class="label">Wave</span><span id="number">01</span><span id="supply">Spawned<span id="spawned"></span></span></div>
+    <small class="gameVersion"></small>
+  </div>
   <div class="bottom right" id="roster" aria-label="Parrots by type"></div>
   <div id="effects"></div>
+  <div id="eggHud" hidden>
+    <svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2C10 2 3 19 3 29a17 17 0 0 0 34 0C37 19 30 2 20 2Z" fill="white" stroke="var(--gold)" stroke-width="3"/>
+      <path d="M7 29q12 11 26-9Q34 43 20 43Q9 43 7 29" fill="var(--sun)"/><circle cx="15" cy="21" r="4" fill="var(--gold)"/><circle cx="22" cy="13" r="2" fill="var(--gold)"/></svg>
+    <span id="eggCount"></span><span id="eggClock"></span>
+    <span id="eggFire"><span class="keyboard">Press <kbd>Space</kbd></span><span class="touch">Tap</span> to fire <b>EGG-K-47</b></span>
+  </div>
   <div id="tips"><button id="preview"><b>T</b><span id="previewText">Play theme</span></button><button id="guide"><b>?</b>Help</button></div>
 </div>
 <div id="title" class="screen show" aria-label="BREAKOUT PARTY. Free the parrots."><div>
@@ -268,9 +306,12 @@
   <h1>PAUSED</h1>
   <div class="types" id="pauseTypes"></div>
   <p class="rule">Only the original ball can split. Orange diamonds can pierce and are safe to miss.</p>
-  <p>Each egg adds 5 shots and 7 seconds. Tap or hold <span class="key">Space</span> to fire.</p>
+  <p>Each egg adds 5 shots and 7 seconds. Tap or hold <span class="key">Space</span> to fire the EGG-K-47.</p>
   <p>Press <span class="key">Esc</span> to resume</p>
-  <button id="pauseGuide">? &nbsp; Rules &amp; controls</button>
+  <div id="pauseActions">
+    <button id="pauseGuide">? &nbsp; Rules &amp; controls</button>
+    <button id="pauseSettings" aria-haspopup="dialog" aria-controls="settings">Settings</button>
+  </div>
   <p class="leave">Press <span class="key">Q</span> to go back to the previous page</p>
 </div></div>
 
@@ -298,13 +339,14 @@
   <input id="volume" type="range" min="0" max="100" step="1" autofocus>
   <button id="settingsMute" role="switch" aria-checked="false"><span>Mute <kbd>M</kbd></span><i aria-hidden="true"></i></button>
   <button id="closeSettings">DONE</button>
+  <small class="gameVersion"></small>
 </dialog>
 
 <dialog id="scoreDialog" aria-labelledby="scoreHeading">
   <section id="leaderboard">
     <h2 id="scoreHeading">HIGH SCORES</h2>
     <table id="scoreTable" aria-label="Local top ten">
-      <thead><tr><th>Rank</th><th>Date</th><th>Wave</th><th>Birds</th><th>Score</th></tr></thead>
+      <thead><tr><th>Rank</th><th>Date</th><th>Version</th><th>Wave</th><th>Birds</th><th>Score</th></tr></thead>
       <tbody id="scoreRows"></tbody>
     </table>
     <div id="scoreNote"></div>
@@ -320,8 +362,8 @@
   <p><strong>After the shield fades,</strong> each rescue has a 10% chance to cost a PartyParrot. Otherwise a random bird of another type dives in. If only one type is available, it always saves you.</p>
   <p><strong>Stack powers.</strong> Each B.A.P. adds 10% paddle width, up to 30 birds. Each TURBO TURBO boosts ball speed, paddle speed and points by 5% and brightens the rainbow trail. Each Splash adds 10% of a block to the blast radius. Wobbly bends the ball’s path.</p>
   <p><strong>Le Pierre &amp; FORKY.</strong> Each Le Pierre adds 5% pierce chance to every ball. Each FORKY adds 5% split chance to the original ball. Both roll on direct hits and cap at 95%. Orange diamonds can pierce but never split. Missing one costs no bird.</p>
-  <p><strong>Golden eggs</strong> add 1,000 base points, 5 shots and 7 seconds. Both ammo and time stack. Tap or hold Space to fire. Each shot clears a 3×3 area on impact.</p>
-  <p><strong>Wave bonus.</strong> Each survivor earns 500 base points. After the tally, tap or click anywhere on the field or press Space to start the next wave with an empty flock.</p>
+  <p><strong>Golden eggs</strong> add 1,000 base points, 5 shots and 7 seconds. Both ammo and time stack. Tap, click or hold Space to fire the EGG-K-47. Each shot clears a 3×3 area on impact.</p>
+  <p><strong>Wave bonus.</strong> The first survivor earns 500 base points, the second 600, the third 700 and so on. After the tally, tap, click or press Space to start the next wave with an empty flock.</p>
   <table>
     <tr><td class="key">← → / A D / Mouse</td><td>Move the paddle</td></tr>
     <tr><td class="key">Space / Click / Tap</td><td>Launch, fire eggs, collect the bonus or replay</td></tr>
@@ -342,6 +384,7 @@
 // every colour in the game from PALETTE.
 // =============================================================================
 const NAME = 'breakout-party';
+const GAME_VERSION="1.3.0";
 // Carry over the old game's high score and sound preference on first load.
 try {
   for(const key of ['best','muted']){
@@ -540,94 +583,124 @@ let _helpFrom = 'title';
 // THE GAME — BREAKOUT PARTY
 const clamp = THREE.MathUtils.clamp;
 const BAT_WIDTH=4.9;
-const W = 12, END = 10, PZ = 8.24, R = .27, BW = 1.98, BD = 1.11;
-const COLS=11, ROWS=8, ROW_PITCH=1.30, BLOCKS_PER_WAVE=100;
+// Extend the table in world units. Bricks, ball and paddle keep their size.
+const W=12, END=13, PZ=END-1.76, R=.27, BW=1.98, BD=1.11;
+const railSegments=END; // Each section covers two world units.
+const COLS=11, ROW_PITCH=1.30, BLOCKS_PER_WAVE=100;
 // Pixel art, top to bottom. Digits are palette indices. Dots can fill
 // in on later waves, while cutouts marked "-" keep faces legible.
 const patterns=[
   [ // Macaw
-    '.....00....',
-    '....00002..',
+    '.....000...',
+    '....00000..',
     '....02-022.',
-    '...00000.2.',
-    '...54400...',
-    '..55440....',
-    '..5...11...',
-    '.55..111...'
+    '....0000222',
+    '...00000..2',
+    '...04400...',
+    '..54440....',
+    '..55401....',
+    '..55..1....',
+    '.55..1111..',
+    '.5.........'
   ],[ // Fir
     '.....2.....',
+    '....232....',
     '....333....',
     '...33433...',
-    '....333....',
+    '..3333333..',
+    '....343....',
+    '...33333...',
     '..3343333..',
-    '.333334333.',
+    '.333333433.',
     '....111....',
     '....111....'
   ],[ // Smiley
-    '...22222...',
+    '....222....',
+    '...22.22...',
     '..2.....2..',
-    '.2.5---5.2.',
-    '.2.5---5.2.',
+    '.22.5-5.22.',
+    '.2..5-5..2.',
     '.2.......2.',
     '.2.0---0.2.',
-    '..2.000.2..',
-    '...22222...'
+    '.22.000.22.',
+    '..2.....2..',
+    '...22.22...',
+    '....222....'
   ],[ // Owl
     '.6.......6.',
-    '.666...666.',
+    '.66.....66.',
+    '.666666666.',
     '.622666226.',
-    '..2-262-2..',
-    '..6661666..',
+    '.2-22622-2.',
+    '..2261622..',
+    '..6666666..',
     '..65.6.56..',
+    '..6655566..',
     '...65556...',
     '...11.11...'
   ],[ // Palm
-    '...33.33...',
-    '.333343333.',
-    '33..323..33',
-    '...31113...',
-    '..3..1..3..',
-    '.....11....',
+    '..33...33..',
+    '.3333.3333.',
+    '33..343..33',
+    '...33333...',
+    '..3311133..',
+    '.33..1..33.',
+    '.3...11..3.',
+    '......1....',
     '......11...',
-    '...222222..'
+    '....22222..',
+    '..22222222.'
   ],[ // Heart
     '..00...00..',
     '.0000.0000.',
     '00--0000000',
-    '.00.000000.',
+    '00-00000000',
+    '.000000000.',
+    '.000000000.',
     '..0000000..',
+    '...00000...',
     '...00000...',
     '....000....',
     '.....0.....'
   ],[ // Duck
     '......222..',
-    '.....22-2..',
+    '.....22222.',
+    '.....22-22.',
     '.....222211',
+    '......2211.',
     '.2....22...',
     '.22112222..',
-    '..222222...',
-    '...2222....',
+    '.222111222.',
+    '..2222222..',
+    '...22222...',
     '.444..4444.'
   ],[ // Apple tree
     '....333....',
-    '..330333...',
+    '...33333...',
+    '..3303333..',
     '.333333303.',
-    '..03330333.',
+    '.303330333.',
+    '..3333333..',
     '...33133...',
     '....111....',
     '.....1.....',
-    '...31113...'
+    '....111....',
+    '..3331133..'
   ],[ // Alien
     '..4.....4..',
     '...4...4...',
     '..4444444..',
     '.44--4--44.',
+    '444--4--444',
     '44444444444',
-    '4.4444444.4',
-    '4.4.....4.4',
-    '...44.44...'
+    '4.44---44.4',
+    '4..44444..4',
+    '...4...4...',
+    '..44...44..',
+    '.44.....44.'
   ]
 ];
+const ROWS=patterns[0].length,boardSlots=COLS*ROWS;
 const rowCounts=Array(ROWS).fill(0);
 let motif;
 function buildMotif(index){
@@ -639,7 +712,7 @@ function buildMotif(index){
     else if(c!=='-')cells.push({x,y});
   }
   // Grow a darker outline first, then fill the background as difficulty rises.
-  const extras=Math.min(border.length,Math.max(0,Math.min(79,36+5*level)-cells.length));
+  const extras=Math.min(border.length,Math.max(0,Math.min(Math.floor(boardSlots*.9),49+6*level)-cells.length));
   if(extras){
     for(const b of border){
       b.distance=Math.min(...cells.map(c=>(b.x-c.x)**2+(b.y-c.y)**2));
@@ -903,8 +976,8 @@ function makeWindows(){
     });
   });
   windowGeo=new THREE.BufferGeometry();
-  windowGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(100*18),3));
-  windowGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(100*12),2));
+  windowGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(boardSlots*18),3));
+  windowGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(boardSlots*12),2));
   windows=mesh(world,windowGeo,painted(windowMap),0,0,0);windows.frustumCulled=false;
 }
 function prisonArt(g,bird,tilt){
@@ -993,11 +1066,11 @@ function createBricks(){
   const prismMap=brickPaint(white).map;
   for(let i=0;i<7;i++){
     const mat=brickPaint(hues[i]);mat.vertexColors=true;
-    const m=new THREE.InstancedMesh(body,mat,COLS*ROWS);
+    const m=new THREE.InstancedMesh(body,mat,boardSlots);
     m.userData.originalMap=mat.map;m.userData.prismMap=prismMap;
     m.count=0;m.frustumCulled=false;world.add(m);colors.push(m);
   }
-  halos=new THREE.InstancedMesh(panel,luminous(white,dark?.59:.4),100);
+  halos=new THREE.InstancedMesh(panel,luminous(white,dark?.59:.4),boardSlots);
   halos.frustumCulled=false;world.add(halos);
 }
 const faceLight=new THREE.Color(1,1,1),rimLight=new THREE.Color(.32,.33,.52);
@@ -1164,7 +1237,7 @@ function makePart(x,z,group=null){
 }
 function buildDeck(){
   const positions=[],sides=[],uv=[],paint=[],sites=[];
-  for(let row=0;row<10;row++)for(let col=0;col<13;col++){
+  for(let row=0;row<railSegments;row++)for(let col=0;col<13;col++){
     sites.push(makePart(-W+(col+.12+.76*random())*W*2/13,-END+(row+.12+.76*random())*2));
   }
   for(const p of sites){
@@ -1194,7 +1267,7 @@ function buildDeck(){
   floorGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   edgeGeo.setAttribute('color',new THREE.Float32BufferAttribute(paint,3));
   // Tinted glass lets the same sky continue beneath the playfield.
-  deckSkin=new THREE.MeshBasicMaterial({map:canvasMap(960,800,deck),side:THREE.DoubleSide,
+  deckSkin=new THREE.MeshBasicMaterial({map:canvasMap(960,END*80,deck),side:THREE.DoubleSide,
     transparent:true,opacity:.43,forceSinglePass:true});
   field=mesh(world,floorGeo,deckSkin,0,0,0);field.frustumCulled=false;
   field.renderOrder=-2;
@@ -1210,29 +1283,29 @@ function buildRails(){
   const metal=solid(mix(night,azure,.19)),line=railLight=solid(ice),lit=solid(mix(ice,white,.56));
   const rail=painted(canvasMap(128,2048,railTexture)),rim=solid(violet);
   for(const s of [-1,1]){
-    for(let i=0;i<10;i++){
-      const g=trimGroup(s*(W+.34),-9+2*i);
+    for(let i=0;i<railSegments;i++){
+      const g=trimGroup(s*(W+.34),-END+1+2*i);
       box(g,0,.015,0,.57,.62,1.996,metal);
       const strip=panel.clone(),uv=strip.attributes.uv;
-      for(let j=0;j<uv.count;j++)uv.setY(j,(uv.getY(j)+9-i)/10);
+      for(let j=0;j<uv.count;j++)uv.setY(j,(uv.getY(j)+railSegments-1-i)/railSegments);
       const m=mesh(g,strip,rail,0,.34,0);m.rotation.x=-Math.PI/2;m.scale.set(-s*.51,2,1);
       box(g,s*.29,.16,0,.04,.32,1.99,rim);
     }
-    box(world,s*(W+.035),.34,0,.095,.105,20,line);
-    box(world,s*(W+.035),.4,0,.049,.008,20,lit);
-    plane(world,s*W,.42,0,1.31,23,luminous(ice,.77));
+    box(world,s*(W+.035),.34,0,.095,.105,2*END,line);
+    box(world,s*(W+.035),.4,0,.049,.008,2*END,lit);
+    plane(world,s*W,.42,0,1.31,2*END+3,luminous(ice,.77));
     for(let i=-1;i<=1;i+=2){
-      const g=trimGroup(s*(W+.3),i*9.88);
+      const g=trimGroup(s*(W+.3),i*(END-.12));
       box(g,0,.25,0,.8,.54,.41,metal);
       box(g,0,.53,0,.59,.04,.105,line);
     }
   }
   for(let i=0;i<12;i++){
-    const g=trimGroup((i-5.5)*2.1,-10.19);
+    const g=trimGroup((i-5.5)*2.1,-END-.19);
     box(g,0,.1,0,2.095,.48,.34,metal);
     box(g,0,.32,-.13,2.09,.045,.045,rim);
   }
-  box(world,0,.36,-10.04,24.93,.055,.09,line);
+  box(world,0,.36,-END-.04,24.93,.055,.09,line);
 }
 let reassembly=0;
 function restoreCabinet(){
@@ -1260,7 +1333,7 @@ function quake(x,z,strength,finale=false){
     if(p.scuff>=1 || finale){
       p.fall=0;p.vx=(p.x-x)/(d+.3)*(2+force*.84)+Math.cos(p.angle);
       p.vz=(p.z-z)/(d+.3)*(1.7+force*.5)+Math.sin(p.angle);
-      if(p.group){p.vx=p.z<-10?4*p.lean:Math.sign(p.x)*(5+p.tough*3);p.vz=p.z<-10?-5:p.lean*6}
+      if(p.group){p.vx=p.z<-END?4*p.lean:Math.sign(p.x)*(5+p.tough*3);p.vz=p.z<-END?-5:p.lean*6}
       p.vy=p.group?3.5+p.tough*2:-.7;
       cracked++;
     }
@@ -1477,9 +1550,9 @@ function fitParty(){
   const density=Math.min(1.5,devicePixelRatio);
   party.width=Math.round(innerWidth*density);party.height=Math.round(innerHeight*density);
   ctx.setTransform(density,0,0,density,0,0);
-  proj.set(-12.72*world.scale.x,.42,-10.16).project(camera);
+  proj.set(-12.72*world.scale.x,.42,-END-.16).project(camera);
   backLip=(proj.x+1)*innerWidth/2;skyCut=(1-proj.y)*innerHeight/2;
-  proj.set(-12.72*world.scale.x,.42,10.16).project(camera);
+  proj.set(-12.72*world.scale.x,.42,END+.16).project(camera);
   frontLip=(proj.x+1)*innerWidth/2;tableFoot=(1-proj.y)*innerHeight/2;
 }
 // "Featherweight" — four 8-bar patterns. Each cell is a sixteenth, a tie
@@ -2093,7 +2166,7 @@ function syncSoundControls(){
 function setupSettings(tap){
   const settings=$('settings');
   let resume=false;
-  $('openSettings').onclick=()=>{
+  $('openSettings').onclick=$('pauseSettings').onclick=()=>{
     resume=state==='playing';
     if(resume)show('paused');
     settings.showModal();
@@ -2114,7 +2187,7 @@ function setupSettings(tap){
     e.stopPropagation();
   });
   $('audio').onclick=$('settingsMute').onclick=()=>tap('KeyM');
-  $('soundTools').addEventListener('keydown',e=>{
+  for(const controls of [$('soundTools'),$('pauseActions')])controls.addEventListener('keydown',e=>{
     if(e.code==='Space'||e.code==='Enter')e.stopPropagation();
   });
   $('volume').oninput=e=>{
@@ -2200,7 +2273,7 @@ function oval(x,y,rx,ry,c,edge=0){
 // character is used for the portrait, breakout, flying and finale sprites.
 const freed=[],bag=[];
 const pickInt=n=>Math.floor(random()*n);
-const bonus={active:false,time:0,paid:0,restAt:0};
+const bonus={active:false,time:0,paid:0,total:0,restAt:0};
 function pointsFor(base){return Math.round(base*(100+5*turbo.n)/100)}
 let rescued=0,clockBirds=0,showBeat=-1,lastSave=-1;
 function shuffle(items){
@@ -2471,10 +2544,11 @@ function freeBird(b){
 // Plan one flight at a time, in flock order. A minimum interval keeps the
 // last few birds distinct and limits the number of simultaneous splashes.
 function startBonus(){
-  bonus.time=bonus.paid=bonus.restAt=0;showBeat=-1;
+  bonus.time=bonus.paid=bonus.total=bonus.restAt=0;showBeat=-1;
   let at=.42;
   for(const bird of freed){
     const i=bird.slotInFlock;
+    bird.reward=pointsFor(500+100*i);
     bird.takeoff=at;
     at+=.075+.56/(1+i*.24)**1.75;
     bird.splatAt=at;
@@ -2483,6 +2557,13 @@ function startBonus(){
   }
   $('nextWaveLabel').textContent='NEXT WAVE '+(level+2);
   bonus.active=true;
+}
+function payBirds(until){
+  while(bonus.paid<until){
+    const reward=freed[bonus.paid++].reward;
+    bonus.total+=reward;
+    score+=reward;
+  }
 }
 function updateBonus(dt){
   bonus.time+=dt;
@@ -2497,8 +2578,7 @@ function updateBonus(dt){
     return;
   }
   if(bonus.time>.55 && (wasPressed('action')||wasClicked())){
-    score+=(freed.length-bonus.paid)*pointsFor(500);
-    bonus.paid=freed.length;
+    payBirds(freed.length);
     bonus.restAt=bonus.time=freed[bonus.paid-1].splatAt+.56;
     cue('final');
     return;
@@ -2507,7 +2587,7 @@ function updateBonus(dt){
   if(step!==showBeat){showBeat=step;celebrate(step)}
   const bird=freed[bonus.paid];
   if(!bird||bonus.time<bird.splatAt)return;
-  bonus.paid++;score+=pointsFor(500);
+  payBirds(bonus.paid+1);
   const last=bonus.paid===freed.length;
   hitPulse=1;
   recoil=Math.max(recoil,last?1.35:.25);
@@ -2549,7 +2629,7 @@ function paintSplash(bird,age,w,h,unit){
   g.textAlign='center';g.textBaseline='middle';
   g.font='1000 italic '+unit*.05+'px "Liberation Sans",sans-serif';
   g.lineWidth=unit*.009;g.strokeStyle=night;g.fillStyle=white;
-  const label=bird.sacrifice?'−1':'+'+pointsFor(500);
+  const label=bird.sacrifice?'−1':'+'+bird.reward.toLocaleString('en-US');
   g.strokeText(label,0,0);g.fillText(label,0,0);
   g.restore();
 }
@@ -2759,7 +2839,6 @@ function updateEggs(dt){
       egg.on=false;score+=pointsFor(1000);
       track('power_up',{type:'Golden egg'});
       eggTime+=EGG_SECONDS;eggWindow=eggTime;eggAmmo+=EGG_AMMO;
-      msg('+5 SHOTS · +7s',.95);
       detonate(egg.x,PZ,2,pointsFor(1000));burst(egg.x,PZ,gold,23);cue('gold',egg.x);
     }
     if(egg.t>1.17)egg.on=false;
@@ -2802,6 +2881,22 @@ function eggArt(x,y,size,angle){
 }
 function drawEggs(w,h){
   const unit=Math.min(w,h),g=ctx;
+  // A new catch resets the window even when earlier shots are still loaded.
+  const age=eggWindow-eggTime;
+  if(eggTime>0 && age<1.6 && state==='playing'){
+    const pop=Math.sin(Math.PI*clamp(age/.28,0,1));
+    const size=Math.max(18,unit*.044)*(1+.15*pop);
+    const y=(tableFoot<h*.72?tableFoot+unit*.12:h*(.5+.15*camera.zoom))-unit*.04*smooth(age/1.6);
+    g.save();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+    g.globalAlpha=1-smooth((age-1.15)/.45);
+    g.strokeStyle=night;g.lineWidth=size*.19;g.fillStyle=sunbeam;
+    g.font='1000 italic '+size+'px "Liberation Sans",sans-serif';
+    g.strokeText('EGG-K-47!',w/2,y);g.fillText('EGG-K-47!',w/2,y);
+    const reward='+'+EGG_AMMO+' SHOTS · +'+EGG_SECONDS+'s';
+    g.font='bold '+size*.57+'px monospace';g.lineWidth=size*.13;g.fillStyle=white;
+    g.strokeText(reward,w/2,y+size*.9);g.fillText(reward,w/2,y+size*.9);
+    g.restore();
+  }
   if(eggAmmo>0){
     // Project the whole paddle at blade height, including live B.A.P. stacks.
     proj.set(world.scale.x,.65,PZ).project(camera);
@@ -2898,8 +2993,9 @@ function partyBanner(w,h){
   line('WAVE '+(level+1)+' CLEAR   +'+pointsFor((level+1)*1000),h*(.5-.289*camera.zoom),.03,white);
   line('FLOCK BONUS',cy-unit*.103,.04,ice);
   const size=(.059+.067*Math.sqrt(fraction))*(1+.17*bump);
-  line('+'+(paid*pointsFor(500)).toLocaleString('en-US'),cy,size,sunbeam);
-  line(paid+' / '+n+'  ×  '+pointsFor(500),cy+unit*.096,.03,white);
+  line('+'+bonus.total.toLocaleString('en-US'),cy,size,sunbeam);
+  const detail=next?paid+' / '+n+'  ·  NEXT +'+next.reward.toLocaleString('en-US'):n+(n===1?' PARROT':' PARROTS');
+  line(detail,cy+unit*.096,.03,white);
   if(!next)$('nextWave').style.top=(cy+unit*.20)+'px';
   g.restore();
 }
@@ -3198,12 +3294,18 @@ function drawParty(dt){
 // and any higher wave checkpoint have no date, wave or bird breakdown.
 const scoreLimit=10;
 const validScore=n=>Number.isSafeInteger(n)&&n>0;
+function saveWaveBest(){
+  if(score<=(best??0))return;
+  saved.set('best',score);
+  saved.set('waveBest',{score,version:GAME_VERSION});
+}
 function loadScores(){
   const data=saved.get('highScores',[]);
   const list=Array.isArray(data)?data.filter(r=>validScore(r?.score)):[];
   list.sort((a,b)=>b.score-a.score);
   if(validScore(best)&&best>(list[0]?.score??0)){
-    list.unshift({score:best});
+    const checkpoint=saved.get('waveBest',null);
+    list.unshift({score:best,version:checkpoint?.score===best?checkpoint.version:undefined});
     saved.set('highScores',list.slice(0,scoreLimit));
   }
   return list.slice(0,scoreLimit);
@@ -3219,8 +3321,10 @@ function renderScores(current=null){
     if(current===entry)row.className='current';
     const date=validScore(entry.date)&&entry.date<=8640000000000000?scoreDate.format(entry.date):'—';
     const birds=Number.isSafeInteger(entry.birds)&&entry.birds>=0?entry.birds:'—';
-    for(const value of [i+1,date,validScore(entry.wave)?entry.wave:'—',birds,formatScore(entry.score)]){
+    const version=typeof entry.version==='string'&&entry.version.trim()?entry.version:'—';
+    for(const value of [i+1,date,version,validScore(entry.wave)?entry.wave:'—',birds,formatScore(entry.score)]){
       const cell=document.createElement('td');
+      if(row.cells.length===2)cell.title=version;
       cell.textContent=value;row.append(cell);
     }
     rows.append(row);
@@ -3230,7 +3334,7 @@ function renderScores(current=null){
 function finishRun(){
   track('level_end',{success:false});
   track('game_over',{score, birds:rescued, play_seconds:Math.round(playSeconds)});
-  const entry={score,wave:level+1,birds:rescued,date:Date.now()};
+  const entry={score,wave:level+1,birds:rescued,date:Date.now(),version:GAME_VERSION};
   if(validScore(score)){
     highScores.unshift(entry);
     highScores.sort((a,b)=>b.score-a.score);
@@ -3250,6 +3354,7 @@ function finishRun(){
 }
 
 function build(){
+  for(const label of document.querySelectorAll('.gameVersion'))label.textContent='Version '+GAME_VERSION;
   for(const [k,v] of Object.entries({night,violet,pink,ice,azure,gold,sun:sunbeam,blush:mix(pink,white,.5)}))document.body.style.setProperty('--'+k,v);
   buildBirds();
   const tap=code=>{
@@ -3573,7 +3678,7 @@ function brickHit(b,area=false,x=b.x,z=b.z){
 function finishWave(){
   score+=pointsFor(1000*(level+1));startBonus();
   track('level_end',{success:true});
-  if(!freed.length && score>(best??0))saved.set('best',score);
+  if(!freed.length)saveWaveBest();
   quake(0,0,2.4,true);
   for(let j=0;j<7;j++){
     burst((j-3)*3,0,hues[j],29);
@@ -3733,7 +3838,7 @@ function update(dt){
   if(bonus.active){
     const counting=bonus.paid<freed.length;
     updateBonus(dt);
-    if(counting && bonus.paid===freed.length && score>(best??0))saved.set('best',score);
+    if(counting && bonus.paid===freed.length)saveWaveBest();
     return;
   }
   impact=Math.max(0,impact-dt*7);
@@ -3867,9 +3972,14 @@ function draw(dt){
   }
   if($('audio').getAttribute('aria-pressed')!==String(_muted))syncSoundControls();
   const partyHint=bonus.paid<freed.length?'TAP / SPACE · COLLECT ALL':'';
-  const eggHint=(eggAmmo?'SPACE · ':'')+'EGGS ×'+eggAmmo+' · '+Math.ceil(eggTime-1e-8)+'s';
-  const effects=!playing?'':bonus.active?partyHint:eggTime>0?eggHint:chain>=2?chain+'× COMBO':'';
-  $('effects').style.color=eggAmmo?sunbeam:ice;
+  const armed=playing&&!bonus.active&&eggAmmo>0;
+  $('eggHud').hidden=!armed;
+  if(armed){
+    const countLabel='×'+eggAmmo,seconds=Math.max(1,Math.ceil(eggTime-1e-8))+'s';
+    if($('eggCount').textContent!==countLabel)$('eggCount').textContent=countLabel;
+    if($('eggClock').textContent!==seconds)$('eggClock').textContent=seconds;
+  }
+  const effects=!playing||armed?'':bonus.active?partyHint:chain>=2?chain+'× COMBO':'';
   if($('effects').textContent!==effects)$('effects').textContent=effects;
 }
 

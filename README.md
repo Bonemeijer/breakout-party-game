@@ -20,6 +20,25 @@ or in a subdirectory. Open that directory's URL in a WebGL 2 browser and press
 **Space** to play. To test locally, run `python3 -m http.server 8000 --directory build`
 and open [localhost:8000](http://localhost:8000/).
 
+## Game version
+
+The build replaces `__DEV__` in the game's `GAME_VERSION` setting with the
+number in [VERSION](VERSION). The source stays in development mode. The game
+shows the build version next to the wave, in Settings and on new high scores.
+
+Choose one command per build. Each example starts from `1.3.0`.
+
+| Command | Result |
+| --- | --- |
+| `./build.sh` | `1.3.0` |
+| `./build.sh patch` | `1.3.1` |
+| `./build.sh minor` | `1.4.0` |
+| `./build.sh major` | `2.0.0` |
+
+A successful bump updates `VERSION`. Commit it together with `build/`.
+GitHub Pages runs `./build.sh` with no arguments, so it publishes that same
+version on every rebuild until you request another bump.
+
 ## Optional Google Analytics
 
 The Pages workflow sets `GTM_CONTAINER_ID` for the published game. The default
@@ -31,10 +50,13 @@ in place of the example and serve the output over HTTP or HTTPS.
 GTM_CONTAINER_ID=GTM-EXAMPLE ./build.sh
 ```
 
-Players can launch without answering. Only **Allow** loads the tag and starts
-forwarding events. **Privacy** on the title and game-over screens lets players
-change their choice. Withdrawing consent clears the game's analytics cookies
-and reloads the page. The choice is stored locally when storage is available.
+Players choose **Decline** or **Allow** before playing. Both choices unlock
+the game. **Decline** lasts for the current tab session, including reloads
+(`sessionStorage`). **Allow** persists across visits (`localStorage`) and is
+the only choice that loads the tag and starts forwarding events.
+**Privacy** on the title and game-over screens lets players change their
+choice. Withdrawing consent clears the game's analytics cookies and reloads
+the page. If browser storage is blocked, the dialog may appear again on reload.
 
 The game emits a `game-event` browser event. [analytics.js](src/analytics.js)
 forwards it to the tag's configured GA4 destination. Each event includes the
