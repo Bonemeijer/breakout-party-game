@@ -5,9 +5,8 @@
 [Play Breakout Party](https://bonemeijer.github.io/breakout-party-game/)
 
 Every push to `main` runs the [Pages workflow](.github/workflows/pages.yml).
-It builds the game with the public GitHub Pages URL for link previews and
-publishes only the contents of `build/`. The copy in Git keeps relative URLs
-so you can also host it elsewhere.
+It publishes only the contents of `build/`. Local builds use the same public
+GitHub Pages URL for link previews by default.
 
 ## Local build
 
@@ -77,10 +76,10 @@ check for `game_start` and `level_start` in GA4 Realtime.
 ## Link previews
 
 The build includes a meta description, Open Graph and X card tags, and a
-1200 × 630 preview image in `share.jpg`. By default the links are relative.
-When hosting outside GitHub Pages, set the game's public directory URL
-for [WhatsApp previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews)
-so the page and image URLs are absolute.
+1200 × 630 preview image in `share.jpg`. The canonical URL and preview links
+default to `https://bonemeijer.github.io/breakout-party-game/`. Game assets
+still load locally. To host elsewhere, override the public directory URL
+for [WhatsApp previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews).
 
 ```sh
 SITE_URL=https://example.com/games/breakout-party/ ./build.sh
@@ -88,7 +87,8 @@ SITE_URL=https://example.com/games/breakout-party/ ./build.sh
 
 Replace the example with the actual address, including any subdirectory.
 Upload the entire output and make sure both the page and `share.jpg` are
-accessible without signing in.
+accessible without signing in. Use `SITE_URL= ./build.sh` for relative preview
+links without a canonical URL.
 
 ## Source backup
 

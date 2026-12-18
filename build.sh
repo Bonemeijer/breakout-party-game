@@ -22,9 +22,10 @@ case "$#:${1-}" in
     *) echo "Usage: ./build.sh [patch|minor|major]" >&2; exit 1 ;;
 esac
 
-# Use the public directory URL for social crawlers when the host is known.
+# An explicitly empty SITE_URL keeps previews relative for portable builds.
+SITE_URL=${SITE_URL-https://bonemeijer.github.io/breakout-party-game/}
 base=./
-if [ -n "${SITE_URL:-}" ]; then
+if [ -n "$SITE_URL" ]; then
     case "$SITE_URL" in
         *[!a-zA-Z0-9.:/_~%-]*) echo "Invalid character in SITE_URL" >&2; exit 1 ;;
     esac
