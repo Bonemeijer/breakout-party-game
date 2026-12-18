@@ -51,6 +51,19 @@ if [ "$base" != ./ ]; then
     printf '<link rel="canonical" href="%s">\n' "$base" >> "$output/meta.html"
 fi
 
+if [ -n "${GTM_CONTAINER_ID:-}" ]; then
+    case "$GTM_CONTAINER_ID" in
+        GTM-*[!A-Z0-9]*|GTM-) echo "Invalid GTM_CONTAINER_ID" >&2; exit 1 ;;
+        GTM-*) ;;
+        *) echo "Expected a GTM- container ID" >&2; exit 1 ;;
+    esac
+    cp src/analytics.js src/analytics.css "$output/"
+    cat >> "$output/meta.html" <<EOF
+<link rel="stylesheet" href="./analytics.css">
+<script defer src="./analytics.js" data-container="$GTM_CONTAINER_ID"></script>
+EOF
+fi
+
 sed -e 's|src="\.\./three\.min\.js"|src="./three.min.js"|g' \
     -e 's|to go back to Game Vibes|to go back to the previous page|' \
     -e '/<meta name="description"/d' \

@@ -26,9 +26,10 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         id: pages
-      - name: Build with public sharing URLs
+      - name: Build with public sharing URLs and optional analytics
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          GTM_CONTAINER_ID: GTM-KR8QT496
         run: |
           test -n "$SITE_URL"
           ./build.sh

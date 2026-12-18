@@ -20,6 +20,38 @@ or in a subdirectory. Open that directory's URL in a WebGL 2 browser and press
 **Space** to play. To test locally, run `python3 -m http.server 8000 --directory build`
 and open [localhost:8000](http://localhost:8000/).
 
+## Optional Google Analytics
+
+The Pages workflow sets `GTM_CONTAINER_ID` for the published game. The default
+`./build.sh` and the Game Vibes source work offline and omit the Google tag
+and consent prompt. To build with analytics, use your own Google tag ID
+in place of the example and serve the output over HTTP or HTTPS.
+
+```sh
+GTM_CONTAINER_ID=GTM-EXAMPLE ./build.sh
+```
+
+Players can launch without answering. Only **Allow** loads the tag and starts
+forwarding events. **Privacy** on the title and game-over screens lets players
+change their choice. Withdrawing consent clears the game's analytics cookies
+and reloads the page. The choice is stored locally when storage is available.
+
+The game emits a `game-event` browser event. [analytics.js](src/analytics.js)
+forwards it to the tag's configured GA4 destination. Each event includes the
+one-based `level` and `level_name` (for example, `Wave 1`).
+
+| Event | When it fires | Additional parameters |
+| --- | --- | --- |
+| `game_start` | Launch or replay | |
+| `level_start` | Start of each wave | |
+| `power_up` | Catch a parrot or golden egg | `type` |
+| `level_end` | Clear a wave or lose the game | `success` |
+| `game_over` | Lose the last ball without a rescue | `score`, `birds`, `play_seconds` |
+
+Play time excludes pauses and bonus tallies. Leaving mid-game does not fire
+`game_over`. To verify a deployment, allow analytics, start a round and
+check for `game_start` and `level_start` in GA4 Realtime.
+
 ## Link previews
 
 The build includes a meta description, Open Graph and X card tags, and a
@@ -38,7 +70,9 @@ accessible without signing in.
 
 ## Source backup
 
-`src/breakout-party/` is a copy of `~/Games/vibes/breakout-party/`.
+`src/breakout-party/` contains the local game from `~/Games/vibes/breakout-party/`
+plus the browser events listed above. Preserve those events when importing
+updates from the local game.
 `src/three.min.js` is the shared Game Vibes bundle of Three.js 0.180.0 and
 its bloom passes. The build copies the game assets, bundle and license together,
 adjusts the script path and updates the pause screen's back-navigation hint.
