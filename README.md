@@ -2,6 +2,15 @@
 
 # Breakout Party Game
 
+[Play Breakout Party](https://bonemeijer.github.io/breakout-party-game/)
+
+Every push to `main` runs the [Pages workflow](.github/workflows/pages.yml).
+It builds the game with the public GitHub Pages URL for link previews and
+publishes only the contents of `build/`. The copy in Git keeps relative URLs
+so you can also host it elsewhere.
+
+## Local build
+
 Run `./build.sh` to recreate `build/` from `src/`. The script uses standard
 Unix tools and works offline. It replaces the entire output directory each time.
 After editing `src/`, rebuild and commit `build/` alongside the source changes.
@@ -10,6 +19,22 @@ Upload the contents of `build/` to a static web server, either at the site root
 or in a subdirectory. Open that directory's URL in a WebGL 2 browser and press
 **Space** to play. To test locally, run `python3 -m http.server 8000 --directory build`
 and open [localhost:8000](http://localhost:8000/).
+
+## Link previews
+
+The build includes a meta description, Open Graph and X card tags, and a
+1200 × 630 preview image in `share.jpg`. By default the links are relative.
+When hosting outside GitHub Pages, set the game's public directory URL
+for [WhatsApp previews](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews)
+so the page and image URLs are absolute.
+
+```sh
+SITE_URL=https://example.com/games/breakout-party/ ./build.sh
+```
+
+Replace the example with the actual address, including any subdirectory.
+Upload the entire output and make sure both the page and `share.jpg` are
+accessible without signing in.
 
 ## Source backup
 
