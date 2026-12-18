@@ -619,19 +619,19 @@ const W=12, RAIL_X=W+.72, BLOCKS_PER_WAVE=100;
 // LAYOUT — edit these values and reload. Grid art and hitboxes adapt automatically.
 // The playfield is 24 units wide. Paddle width and ball radius use those units.
 // minBallPx is the visible diameter in CSS pixels. Bird size is a fraction
-// of the shorter screen side, with a separate minimum along the phone rails.
+// of the shorter screen side. birdDepth sets the relative size variation in flight.
 // dropScale sizes falling birds relative to the projected block.
 const LAYOUT={
   small:{
     cols:8, rows:12, paddleWidth:5.8, ballRadius:.47, minBallPx:13,
-    birdSize:.124, minBirdPx:38, dropScale:1.18,
+    birdSize:.1364, birdDepth:.10, dropScale:1.18,
     gridWidth:23.28, gridDepth:23.04, gapX:.14, gapZ:.14,
     portraitWidth:.98, portraitTilt:1.38, minRatio:1.25,
     end:22, ratio:1.5, tilt:1.12, distance:57
   },
   large:{
     cols:11, rows:11, paddleWidth:4.9, ballRadius:.27, minBallPx:6,
-    birdSize:.105, minBirdPx:0, dropScale:1,
+    birdSize:.105, birdDepth:.10, dropScale:1,
     gridWidth:23.32, gridDepth:14.30, gapX:.14, gapZ:.19,
     end:13, ratio:.71, tilt:.97, distance:31.72
   }
@@ -2907,9 +2907,7 @@ function moveFlock(dt){
   clockBirds+=dt;
   if(!freed.length || (bonus.active && bonus.paid===freed.length))return;
   const w=innerWidth,h=innerHeight,unit=Math.min(w,h);
-  const {birdSize:flightSize,minBirdPx,dropScale}=modes[mode];
-  // Keep the birds visible even along narrow phone margins.
-  const minRailSize=w/h<=.9?Math.min(flightSize*.86,minBirdPx/unit):0;
+  const {birdSize:flightSize,birdDepth,dropScale}=modes[mode];
   let crossing=0;
   for(const bird of freed)if(bird.flight&&!bird.save)crossing++;
   const flightLimit=Math.min(10,Math.ceil(Math.sqrt(freed.length)*.8));
@@ -2969,8 +2967,9 @@ function moveFlock(dt){
       const pop=Math.sin(Math.PI*clamp(age/.72,0,1));
       u=bird.u+(tx-bird.u)*k;
       v=bird.v+(ty-.08*pop-bird.v)*k;
-      const railSize=clamp(margin*w/unit*1.35+open*flightSize,minRailSize,flightSize);
-      size=bird.size+((railSize+arc*(flightSize-railSize))*(1+.08*Math.cos(t*3))+.028*pop-bird.size)*k;
+      // Depth drifts independently of the vertical path and the rail margins.
+      const depth=Math.sin(age*(1.35+.025*bird.period)+2*phase);
+      size=bird.size+(flightSize*(1+birdDepth*depth)+.028*pop-bird.size)*k;
       bank=.16*Math.cos(a*2)+.32*arc*Math.sin(p*TAU);
       if(f&&bird.dance===2)bank+=TAU*smooth((p-.27)/.49);
       if(f&&p>=1){
