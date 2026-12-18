@@ -93,6 +93,7 @@ sed -e 's|src="\.\./three\.min\.js"|src="./three.min.js"|g' \
     -e "/GAME_VERSION/s|__DEV__|$version|" \
     -e 's|Back to Game Vibes|Back to previous page|' \
     -e '/<meta name="description"/d' \
+    -e "s|<title>[^<]*</title>|<title>$title v$version</title>|" \
     -e "/<title>/r $output/meta.html" \
     "$game/index.html" > "$output/index.html"
 rm "$output/meta.html"

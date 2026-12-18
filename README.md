@@ -23,7 +23,8 @@ and open [localhost:8000](http://localhost:8000/).
 
 The build replaces `__DEV__` in the game's `GAME_VERSION` setting with the
 number in [VERSION](VERSION). The source stays in development mode. The game
-shows the build version next to the wave, in Settings and on new high scores.
+shows the build version in the browser tab, in Settings and on new high
+scores. On screens wider than 460 px, it also appears next to the wave.
 
 Choose one command per build. Each example starts from `1.3.0`.
 

@@ -28,8 +28,9 @@
   #meter .on {opacity:1;box-shadow:0 0 .58em}
   @media(max-aspect-ratio:9/10){#power {position:absolute;left:0;top:93%;font-size:1.4vw}#effects{font-size:1.64vw}}
   #hud,.screen,#status {position:fixed;inset:0;pointer-events:none}
+  body {--logo-width:min(85vh,57vw);--logo-top:2.05vh}
   #hud {text-transform:uppercase; font-weight:900; text-shadow:0 2px 6px var(--night)}
-  #brand {position:absolute;overflow:visible;width:min(78vh,54vw);height:auto;top:2.65vh;left:50%;transform:translateX(-50%);filter:drop-shadow(0 0 1.7vh color-mix(in srgb,var(--violet) 45%, transparent))}
+  #brand {position:absolute;overflow:visible;width:var(--logo-width);height:auto;top:var(--logo-top);left:50%;transform:translateX(-50%);filter:drop-shadow(0 0 1.7vh color-mix(in srgb,var(--violet) 45%, transparent))}
   .stat {position:absolute;top:3.7vh;font-variant-numeric:tabular-nums;}
   .left {left:3.4vw} .right {right:3.4vw;text-align:right}
   .label {display:flex;align-items:center;gap:.65em;color:var(--ice);font:bold calc(1.75 * var(--u)) monospace;letter-spacing:.18em;}
@@ -125,7 +126,10 @@
   .gameVersion {color:var(--soft);font:600 clamp(10px,1.52vmin,16px) monospace;letter-spacing:.03em;text-shadow:0 1px 4px var(--night)}
   #waveInfo {position:absolute;bottom:max(.5vh,env(safe-area-inset-bottom));display:grid;justify-items:start;gap:.22vh}
   #waveInfo .gameVersion {font-size:clamp(9px,1.35vmin,14px);line-height:1;text-transform:none;opacity:.8;
-    max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    display:flex;max-width:max(32vw,18ch);white-space:nowrap}
+  #hudVersion {overflow:hidden;text-overflow:ellipsis}
+  #hudVersion::before {content:" · ";white-space:pre}
+  @media(max-width:460px) {#hudVersion {display:none}}
   #settings .gameVersion {display:block;text-align:center;margin-top:1em;font-size:.78em;overflow-wrap:anywhere}
   #title>div {position:absolute;top:56%;width:100%;border:0;box-shadow:none;padding:0;background:none}
   #launch {display:inline-flex;align-items:center;justify-content:center;gap:calc(1.8 * var(--u));font:bold italic calc(3.2 * var(--u)) 'Liberation Sans',sans-serif;letter-spacing:.045em;border:0;border-radius:0;
@@ -165,7 +169,7 @@
     #eggHud {left:41%}
   }
   @media(max-aspect-ratio:6/5) {
-    #eggHud {left:50%;bottom:7.5vh;font-size:min(2.2vh,3.05vw)}
+    #eggHud {left:50%;bottom:5.5vh;font-size:min(2vh,3.05vw)}
   }
   [hidden] {display:none!important}
   @media(max-aspect-ratio: 3/2) {
@@ -173,7 +177,7 @@
     #tips,#effects {bottom:1.9vh}
   }
   @media(max-aspect-ratio: 9/10) {
-    #brand {top:1.65vh;width:min(82vw,45vh)}
+    body {--logo-top:1.3vh;--logo-width:min(89vw,49vh)}
     #status.pickup {top:7.45vh;font-size:min(2.23vw,1.55vh)}
     .stat {top:10vh}
     #title>div {top:59%}
@@ -185,7 +189,7 @@
   /* Sound controls flank the logo, or sit between the scores in portrait. */
   body {--tool:clamp(44px,5.5vmin,58px)}
   #soundTools {position:fixed;top:7.3vh;left:50%;transform:translate(-50%,-50%);display:flex;justify-content:space-between;
-    width:calc(min(78vh,54vw) + 3.2 * var(--tool));pointer-events:none}
+    width:calc(var(--logo-width) + 3.2 * var(--tool));pointer-events:none}
   #soundTools button {display:grid;place-items:center;pointer-events:auto;cursor:pointer;width:var(--tool);height:var(--tool);
     color:var(--ice);background:var(--panel);border:1px solid color-mix(in srgb,currentColor 65%,transparent);
     border-radius:28%;box-shadow:inset 0 -3px 0 color-mix(in srgb,currentColor 14%,transparent),0 2px 6px var(--night)}
@@ -195,8 +199,8 @@
   #audio[aria-pressed=true] {color:var(--sun)}
   #audio[aria-pressed=true] .waves,#audio[aria-pressed=false] .cross {display:none}
   @media(9/10 < aspect-ratio <= 3/2) {
-    #brand {width:min(44vw,calc(55vw - 2.9 * var(--tool)));top:4.2vh}
-    #soundTools {width:55vw}
+    body {--logo-width:min(48vw,calc(58vw - 2.9 * var(--tool)));--logo-top:3.65vh}
+    #soundTools {width:58vw}
     .digits {font-size:min(4.5vh,3.55vw)}
   }
   @media(max-aspect-ratio:9/10) {
@@ -204,7 +208,7 @@
   }
   @media(max-aspect-ratio:5/8) {
     /* Put hints on their own row in the open sky below the table. */
-    #tips,#effects {bottom:7vh;font-size:2.9vw}
+    #tips,#effects {bottom:6vh;font-size:2.9vw}
     #roster {font-size:2.1vw}
     #wave {font-size:2.65vw}
     #wave .label,#supply {font-size:2.1vw}
@@ -217,7 +221,22 @@
   #settings::backdrop {background:color-mix(in srgb,var(--night) 73%,transparent)}
   body:has(dialog[open]) #paused {display:none}
   #settings h2 {margin:0 0 .65em;text-align:center;font-size:1.75em;font-style:italic;letter-spacing:.04em}
-  #settings label,#settingsMute {display:flex;align-items:center;justify-content:space-between;width:100%}
+  #settings label[for="volume"],#settingsMute {display:flex;align-items:center;justify-content:space-between;width:100%}
+  #modeOptions {min-width:0;margin:0 0 .9em;padding:0 0 .9em;border:none;border-bottom:1px solid var(--muted)}
+  #modeOptions legend {padding:0;margin-bottom:.5em}
+  .modeChoices {display:flex;gap:.45em}
+  #settings .modeChoices label,#scoreModes button {position:relative;display:grid;place-content:center;text-align:center;flex:1;
+    cursor:pointer;min-height:44px;background:var(--night);border:1px solid var(--muted);border-radius:8px;
+    color:var(--soft);font:inherit;font-weight:bold}
+  .modeChoices input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+  #settings .modeChoices label:has(:checked),#scoreModes button[aria-pressed=true] {
+    color:var(--ice);border-color:currentColor;background:color-mix(in srgb,var(--ice) 14%,var(--night))}
+  .modeChoices label:has(:focus-visible) {outline:2px solid var(--sun);outline-offset:2px}
+  #modeHint {display:block;margin-top:.6em;color:var(--soft);font-size:.84em;line-height:1.4;font-weight:500}
+  #settings #restartMode {background:none;border:1px solid currentColor;color:var(--sun);margin-top:.7em;width:100%}
+  #scoreModes {max-width:22em;margin:.75em auto}
+  #over #scoreModes {display:none}
+  #modeName {color:var(--ice);font-weight:bold}
   #settings output {font:bold 1.15em monospace;color:var(--ice)}
   #volume {width:100%;height:44px;margin:0;cursor:pointer;accent-color:var(--ice);touch-action:none}
   #settings button {cursor:pointer;font:inherit;border-radius:9px;min-height:44px}
@@ -230,6 +249,16 @@
   #closeSettings,#nextWave {border:none;background:linear-gradient(var(--sun),var(--gold));color:var(--night);
     box-shadow:inset 0 2px 0 #fff9,inset 0 -4px 0 #0003;font-weight:1000;letter-spacing:.04em}
   #settings #closeSettings {margin-top:.65em;width:100%;font-weight:1000;font-style:italic}
+  #settings,#scoreDialog {max-height:94vh;overflow-y:auto;touch-action:pan-y}
+  @media(max-height:560px) and (min-width:560px) {
+    #settings[open] {display:grid;width:min(680px,95vw);padding:14px 20px;column-gap:1.6em;
+      grid-template-columns:1.15fr 1fr;grid-template-rows:auto auto auto auto auto auto}
+    #settings h2,#settings .gameVersion {grid-column:1/-1}
+    #settings h2 {margin-bottom:.4em;font-size:1.4em}
+    #modeOptions {grid-column:1;grid-row:2/6;min-width:0;margin:0;padding:0;border:0}
+    #settings .gameVersion {margin-top:.5em}
+    #settings #closeSettings {margin-top:.35em}
+  }
   #nextWave {position:fixed;left:50%;transform:translate(-50%,-50%) skewX(-10deg);cursor:pointer;white-space:nowrap;
     display:flex;align-items:center;justify-content:center;gap:.7em;padding:0 1.3em;min-height:max(46px,7.4vmin);border-radius:.32em;
     font:1000 italic clamp(18px,3vmin,36px) 'Liberation Sans',sans-serif;filter:drop-shadow(0 3px 8px var(--night))}
@@ -273,7 +302,7 @@
   </svg>
   <div class="left" id="waveInfo">
     <div id="wave"><span class="label">Wave</span><span id="number">01</span><span id="supply">Spawned<span id="spawned"></span></span></div>
-    <small class="gameVersion"></small>
+    <small class="gameVersion"><span id="modeName"></span><span id="hudVersion"></span></small>
   </div>
   <div class="bottom right" id="roster" aria-label="Parrots by type"></div>
   <div id="effects"></div>
@@ -325,16 +354,29 @@
 </div>
 <dialog id="settings" aria-labelledby="settingsHeading">
   <h2 id="settingsHeading">SETTINGS</h2>
+  <fieldset id="modeOptions" aria-describedby="modeHint">
+    <legend>Game mode</legend>
+    <div class="modeChoices">
+      <label><input id="modeAuto" type="radio" name="gameMode" value="auto">Auto</label>
+      <label><input id="modeSmall" type="radio" name="gameMode" value="small">Small screens</label>
+      <label><input id="modeLarge" type="radio" name="gameMode" value="large">Large screens</label>
+    </div>
+    <span id="modeHint" aria-live="polite"></span>
+    <button id="restartMode" hidden></button>
+  </fieldset>
   <label for="volume">Sound level <output id="volumeValue" for="volume"></output></label>
   <input id="volume" type="range" min="0" max="100" step="1" autofocus>
   <button id="settingsMute" role="switch" aria-checked="false"><span>Mute <kbd>M</kbd></span><i aria-hidden="true"></i></button>
   <button id="closeSettings">DONE</button>
-  <small class="gameVersion"></small>
+  <small id="settingsVersion" class="gameVersion"></small>
 </dialog>
 
 <dialog id="scoreDialog" aria-labelledby="scoreHeading">
   <section id="leaderboard">
     <h2 id="scoreHeading">HIGH SCORES</h2>
+    <div id="scoreModes" class="modeChoices" role="group" aria-label="Scoreboard">
+      <button id="scoresSmall">Small</button><button id="scoresLarge">Large</button>
+    </div>
     <table id="scoreTable" aria-label="Local top ten">
       <thead><tr><th>Rank</th><th>Date</th><th>Version</th><th>Wave</th><th>Birds</th><th>Score</th></tr></thead>
       <tbody id="scoreRows"></tbody>
@@ -359,7 +401,7 @@
     <tr><td class="key">Space / Click / Tap</td><td>Launch, fire eggs, collect the bonus or replay</td></tr>
     <tr><td class="key">Esc / P</td><td>Pause or resume. Press Q while paused to exit.</td></tr>
     <tr><td class="key">H</td><td>View the local top 10 on the title or pause screen</td></tr>
-    <tr><td class="key">M</td><td>Mute or unmute. Use the gear to adjust volume.</td></tr>
+    <tr><td class="key">M</td><td>Mute or unmute. Use the gear to change volume or game mode.</td></tr>
     <tr><td class="key">?</td><td>Open help on the title or pause screen</td></tr>
   </table>
   <button id="closeGuide">Back &nbsp;·&nbsp; Any key</button>
@@ -573,13 +615,167 @@ let _helpFrom = 'title';
 // THE GAME — BREAKOUT PARTY
 const clamp = THREE.MathUtils.clamp;
 const BAT_WIDTH=4.9;
-// Extend the table in world units. Bricks, ball and paddle keep their size.
-const W=12, END=13, PZ=END-1.76, R=.27, BW=1.98, BD=1.11;
-const railSegments=END; // Each section covers two world units.
-const COLS=11, ROW_PITCH=1.30, BLOCKS_PER_WAVE=100;
+// Keep the table, collision grid and pixel art in the same world on every screen.
+const W=12, R=.27, RAIL_X=W+.72, BLOCKS_PER_WAVE=100;
 // Pixel art, top to bottom. Digits are palette indices. Dots can fill
 // in on later waves, while cutouts marked "-" keep faces legible.
-const patterns=[
+const smallPatterns=[
+  [ // Macaw
+    '.....0000...',
+    '....000000..',
+    '....022200..',
+    '....02-0022.',
+    '....02220222',
+    '....00000..2',
+    '...000000..2',
+    '...00440....',
+    '..004444....',
+    '..044440....',
+    '..544401....',
+    '..554001....',
+    '..550.1111..',
+    '.555........',
+    '.55.........',
+    '55..........'
+  ],[ // Fir
+    '.....22.....',
+    '....2222....',
+    '.....22.....',
+    '....3333....',
+    '...334333...',
+    '..33333333..',
+    '....3333....',
+    '...333343...',
+    '..33333333..',
+    '.3333333333.',
+    '....3333....',
+    '...343333...',
+    '..33333343..',
+    '333333333333',
+    '....1111....',
+    '....1111....'
+  ],[ // Smiley
+    '....2222....',
+    '...22..22...',
+    '..22....22..',
+    '.22......22.',
+    '.2..5--5..2.',
+    '22..5--5..22',
+    '2...5--5...2',
+    '2..........2',
+    '2..........2',
+    '2.0------0.2',
+    '22.0----0.22',
+    '.2..0000..2.',
+    '.22......22.',
+    '..22....22..',
+    '...22..22...',
+    '....2222....'
+  ],[ // Owl
+    '.6........6.',
+    '.66......66.',
+    '.666....666.',
+    '.6666666666.',
+    '.6222662226.',
+    '.2222662222.',
+    '.2--2662--2.',
+    '.2222112222.',
+    '..22611622..',
+    '..66666666..',
+    '.6656666566.',
+    '.6655555566.',
+    '.6656556566.',
+    '..66555566..',
+    '...666666...',
+    '...11..11...'
+  ],[ // Palm
+    '..33....33..',
+    '.3333..3333.',
+    '33..3333..33',
+    '3...3443...3',
+    '...333333...',
+    '..33111133..',
+    '.33..11..33.',
+    '.3...11...3.',
+    '3.....11...3',
+    '......11....',
+    '.......11...',
+    '.......11...',
+    '......11....',
+    '.....22222..',
+    '...22222222.',
+    '.4444..44444'
+  ],[ // Heart
+    '..000..000..',
+    '.0000000000.',
+    '00--00000000',
+    '00-000000000',
+    '0-0000000000',
+    '000000000000',
+    '000000000000',
+    '.0000000000.',
+    '.0000000000.',
+    '..00000000..',
+    '..00000000..',
+    '...000000...',
+    '...000000...',
+    '....0000....',
+    '.....00.....',
+    '.....00.....'
+  ],[ // Duck
+    '......2222..',
+    '.....222222.',
+    '.....22-222.',
+    '.....22-222.',
+    '.....2222211',
+    '......222111',
+    '......222...',
+    '.2....222...',
+    '.22..22222..',
+    '.2221111222.',
+    '.2211111122.',
+    '.2221111222.',
+    '..22222222..',
+    '...222222...',
+    '.444..4444..',
+    '44..444..444'
+  ],[ // Apple tree
+    '....3333....',
+    '...333333...',
+    '..33033333..',
+    '.3330333303.',
+    '.3333333303.',
+    '333333333333',
+    '330333303333',
+    '.3033330333.',
+    '..33333333..',
+    '...331133...',
+    '....3113....',
+    '.....11.....',
+    '.....11.....',
+    '....1111....',
+    '...111111...',
+    '..33311333..'
+  ],[ // Alien
+    '..4......4..',
+    '..4......4..',
+    '...4....4...',
+    '...444444...',
+    '..44444444..',
+    '.44--44--44.',
+    '444--44--444',
+    '444444444444',
+    '4.44444444.4',
+    '4.44----44.4',
+    '4..444444..4',
+    '4..4....4..4',
+    '...4....4...',
+    '..44....44..',
+    '..4......4..',
+    '.44......44.'
+  ]
+];
+const largePatterns=[
   [ // Macaw
     '.....000...',
     '....00000..',
@@ -690,8 +886,32 @@ const patterns=[
     '.44.....44.'
   ]
 ];
-const ROWS=patterns[0].length,boardSlots=COLS*ROWS;
-const rowCounts=Array(ROWS).fill(0);
+
+// Auto follows the available space on the title screen. A run owns its
+// board and scoreboard until the next launch, even across a rotation.
+const modes={
+  small:{name:'Small',art:smallPatterns,end:22,width:1.80,depth:1.30,pitch:1.44,ratio:16/12,tilt:1.12,distance:57},
+  large:{name:'Large',art:largePatterns,end:13,width:1.98,depth:1.11,pitch:1.30,ratio:.71,tilt:.97,distance:31.72}
+};
+const capacity=Math.max(...Object.values(modes).map(m=>m.art[0].length*m.art[0][0].length));
+let preference=saved.get('gameMode','auto');
+if(!['auto','small','large'].includes(preference))preference='auto';
+function preferredMode(){
+  return preference==='auto'?(innerWidth/innerHeight>=1.2?'large':'small'):preference;
+}
+let mode,patterns,ROWS,COLS,BW,BD,COL_PITCH,ROW_PITCH,END,PZ,RAIL_Z,travelScale,bottomZ,rowCounts;
+function configureBoard(id){
+  mode=id;
+  const config=modes[id];
+  patterns=config.art;
+  ROWS=patterns[0].length;COLS=patterns[0][0].length;
+  BW=config.width;BD=config.depth;COL_PITCH=BW+.14;ROW_PITCH=config.pitch;
+  END=config.end;PZ=END-1.76;RAIL_Z=END+.16;
+  travelScale=END/13;
+  bottomZ=-END+1+BD/2+(ROWS-1)*ROW_PITCH;
+  rowCounts=Array(ROWS).fill(0);
+}
+configureBoard(preferredMode());
 let motif;
 function buildMotif(index){
   const grid=patterns[index%patterns.length].map(row=>[...row]);
@@ -702,7 +922,7 @@ function buildMotif(index){
     else if(c!=='-')cells.push({x,y});
   }
   // Grow a darker outline first, then fill the background as difficulty rises.
-  const extras=Math.min(border.length,Math.max(0,Math.min(Math.floor(boardSlots*.9),49+6*level)-cells.length));
+  const extras=Math.min(border.length,Math.max(0,Math.min(Math.floor(ROWS*COLS*.9),49+6*level)-cells.length));
   if(extras){
     for(const b of border){
       b.distance=Math.min(...cells.map(c=>(b.x-c.x)**2+(b.y-c.y)**2));
@@ -713,7 +933,7 @@ function buildMotif(index){
   }
   return grid;
 }
-let bottomZ,blocksQueued,nextRow,refillAt=-1,refillRows=0;
+let blocksQueued,nextRow,refillAt=-1,refillRows=0;
 const world = new THREE.Group(), matrix = new THREE.Matrix4(), dummy = new THREE.Object3D();
 const blocks = [], balls = [], drops = [], colors = [], bursts = [];
 const dark = PALETTE.mode === 'dark';
@@ -966,8 +1186,8 @@ function makeWindows(){
     });
   });
   windowGeo=new THREE.BufferGeometry();
-  windowGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(boardSlots*18),3));
-  windowGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(boardSlots*12),2));
+  windowGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(capacity*18),3));
+  windowGeo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(capacity*12),2));
   windows=mesh(world,windowGeo,painted(windowMap),0,0,0);windows.frustumCulled=false;
 }
 function prisonArt(g,bird,tilt){
@@ -1052,15 +1272,15 @@ function updateWindows(uvOnly=false){
 function createBricks(){
   makeWindows();
   glowMap=canvasMap(128,128,g=>radial(g,64,64,64,64,white));
-  const body=bevel(BW,.59,BD,.097);
+  const body=bevel(modes.small.width,.59,modes.small.depth,.097);
   const prismMap=brickPaint(white).map;
   for(let i=0;i<7;i++){
     const mat=brickPaint(hues[i]);mat.vertexColors=true;
-    const m=new THREE.InstancedMesh(body,mat,boardSlots);
+    const m=new THREE.InstancedMesh(body,mat,capacity);
     m.userData.originalMap=mat.map;m.userData.prismMap=prismMap;
     m.count=0;m.frustumCulled=false;world.add(m);colors.push(m);
   }
-  halos=new THREE.InstancedMesh(panel,luminous(white,dark?.59:.4),boardSlots);
+  halos=new THREE.InstancedMesh(panel,luminous(white,dark?.59:.4),capacity);
   halos.frustumCulled=false;world.add(halos);
 }
 const faceLight=new THREE.Color(1,1,1),rimLight=new THREE.Color(.32,.33,.52);
@@ -1072,7 +1292,7 @@ function refreshBricks(){
     const m=colors[b.row];
     b.instance=m.count;
     m.setColorAt(m.count,b.rim?rimLight:faceLight);
-    matrix.makeTranslation(b.x,.4,b.z);m.setMatrixAt(m.count++,matrix);
+    matrix.makeScale(BW/modes.small.width,1,BD/modes.small.depth).setPosition(b.x,.4,b.z);m.setMatrixAt(m.count++,matrix);
     matrix.makeRotationX(-Math.PI/2).scale(new THREE.Vector3(4.4,3.8,1)).setPosition(b.x,.035,b.z+.21);
     halos.setColorAt(halos.count,new THREE.Color(hues[b.row]));halos.setMatrixAt(halos.count++,matrix);
   }
@@ -1117,6 +1337,8 @@ function railTexture(g,w,h){
 // A collision drives a single shock through the display, lettering, floor
 // and cabinet. The light strips stay mounted at the collision boundaries.
 const letters=[],panels=[],trim=[];
+const cabinet=new THREE.Group(),deckEnd=modes.small.end;
+const railSegments=deckEnd;
 const point3=new THREE.Vector3(),piecePose=new THREE.Object3D();
 let recoil=0,stress=0,shockX=0,shockZ=0,rumble=0,fractureAge=5,logoBurst=0;
 let floorGeo,edgeGeo,baseCoords,sideCoords,deckSkin;
@@ -1202,7 +1424,7 @@ function animateLogo(dt){
 // Clip a rectangle against the bisectors of neighboring seed points.
 // Each resulting convex cell has its own mass, pivot and fracture strength.
 function voronoiCell(site,sites){
-  let cell=[[-W,-END],[-W,END],[W,END],[W,-END]];
+  let cell=[[-W,-deckEnd],[-W,deckEnd],[W,deckEnd],[W,-deckEnd]];
   for(const other of sites){
     if(other===site)continue;
     const dx=other.x-site.x,dz=other.z-site.z;
@@ -1228,7 +1450,7 @@ function makePart(x,z,group=null){
 function buildDeck(){
   const positions=[],sides=[],uv=[],paint=[],sites=[];
   for(let row=0;row<railSegments;row++)for(let col=0;col<13;col++){
-    sites.push(makePart(-W+(col+.12+.76*random())*W*2/13,-END+(row+.12+.76*random())*2));
+    sites.push(makePart(-W+(col+.12+.76*random())*W*2/13,-deckEnd+(row+.12+.76*random())*2));
   }
   for(const p of sites){
     const verts=voronoiCell(p,sites);
@@ -1237,7 +1459,7 @@ function buildDeck(){
     for(let j=0;j<verts.length;j++){
       const a=verts[j],b=verts[(j+1)%verts.length];
       for(const [x,z] of [[p.x,p.z],a,b]){
-        positions.push(x-p.x,0,z-p.z);uv.push(.5+x/(W*2),.5-z/(END*2));
+        positions.push(x-p.x,0,z-p.z);uv.push(.5+x/(W*2),.5-z/(deckEnd*2));
       }
       for(const [v,y] of [[a,0],[a,-.27],[b,0],[b,0],[a,-.27],[b,-.27]]){
         sides.push(v[0]-p.x,y,v[1]-p.z);
@@ -1257,16 +1479,16 @@ function buildDeck(){
   floorGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   edgeGeo.setAttribute('color',new THREE.Float32BufferAttribute(paint,3));
   // Tinted glass lets the same sky continue beneath the playfield.
-  deckSkin=new THREE.MeshBasicMaterial({map:canvasMap(960,END*80,deck),side:THREE.DoubleSide,
+  deckSkin=new THREE.MeshBasicMaterial({map:canvasMap(960,deckEnd*80,deck),side:THREE.DoubleSide,
     transparent:true,opacity:.43,forceSinglePass:true});
-  field=mesh(world,floorGeo,deckSkin,0,0,0);field.frustumCulled=false;
+  field=mesh(cabinet,floorGeo,deckSkin,0,0,0);field.frustumCulled=false;
   field.renderOrder=-2;
   const cutFaces=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,vertexColors:true,
     transparent:true,opacity:.13,depthWrite:false,forceSinglePass:true});
-  mesh(world,edgeGeo,cutFaces,0,0,0).frustumCulled=false;
+  mesh(cabinet,edgeGeo,cutFaces,0,0,0).frustumCulled=false;
 }
 function trimGroup(x,z){
-  const g=new THREE.Group();world.add(g);
+  const g=new THREE.Group();cabinet.add(g);
   trim.push(makePart(x,z,g));return g;
 }
 function buildRails(){
@@ -1274,28 +1496,28 @@ function buildRails(){
   const rail=painted(canvasMap(128,2048,railTexture)),rim=solid(violet);
   for(const s of [-1,1]){
     for(let i=0;i<railSegments;i++){
-      const g=trimGroup(s*(W+.34),-END+1+2*i);
+      const g=trimGroup(s*(W+.34),-deckEnd+1+2*i);
       box(g,0,.015,0,.57,.62,1.996,metal);
       const strip=panel.clone(),uv=strip.attributes.uv;
       for(let j=0;j<uv.count;j++)uv.setY(j,(uv.getY(j)+railSegments-1-i)/railSegments);
       const m=mesh(g,strip,rail,0,.34,0);m.rotation.x=-Math.PI/2;m.scale.set(-s*.51,2,1);
       box(g,s*.29,.16,0,.04,.32,1.99,rim);
     }
-    box(world,s*(W+.035),.34,0,.095,.105,2*END,line);
-    box(world,s*(W+.035),.4,0,.049,.008,2*END,lit);
-    plane(world,s*W,.42,0,1.31,2*END+3,luminous(ice,.77));
+    box(cabinet,s*(W+.035),.34,0,.095,.105,2*deckEnd,line);
+    box(cabinet,s*(W+.035),.4,0,.049,.008,2*deckEnd,lit);
+    plane(cabinet,s*W,.42,0,1.31,2*deckEnd+3,luminous(ice,.77));
     for(let i=-1;i<=1;i+=2){
-      const g=trimGroup(s*(W+.3),i*(END-.12));
+      const g=trimGroup(s*(W+.3),i*(deckEnd-.12));
       box(g,0,.25,0,.8,.54,.41,metal);
       box(g,0,.53,0,.59,.04,.105,line);
     }
   }
   for(let i=0;i<12;i++){
-    const g=trimGroup((i-5.5)*2.1,-END-.19);
+    const g=trimGroup((i-5.5)*2.1,-deckEnd-.19);
     box(g,0,.1,0,2.095,.48,.34,metal);
     box(g,0,.32,-.13,2.09,.045,.045,rim);
   }
-  box(world,0,.36,-END-.04,24.93,.055,.09,line);
+  box(cabinet,0,.36,-deckEnd-.04,24.93,.055,.09,line);
 }
 let reassembly=0;
 function restoreCabinet(){
@@ -1315,15 +1537,16 @@ function quake(x,z,strength,finale=false){
   let cracked=0;
   for(const parts of [panels,trim])for(const p of parts){
     if(p.fall>=0)continue;
-    const d=Math.hypot(x-p.x,z-p.z);
+    const dz=p.z*cabinet.scale.z-z;
+    const d=Math.hypot(x-p.x,dz);
     const kick=force*(.014+.25*Math.exp(-d*.37));
     const impact=p.group?kick:kick*.43;
     p.impulse+=impact;
     p.scuff+=impact/p.tough;
     if(p.scuff>=1 || finale){
       p.fall=0;p.vx=(p.x-x)/(d+.3)*(2+force*.84)+Math.cos(p.angle);
-      p.vz=(p.z-z)/(d+.3)*(1.7+force*.5)+Math.sin(p.angle);
-      if(p.group){p.vx=p.z<-END?4*p.lean:Math.sign(p.x)*(5+p.tough*3);p.vz=p.z<-END?-5:p.lean*6}
+      p.vz=(dz/(d+.3)*(1.7+force*.5)+Math.sin(p.angle))/cabinet.scale.z;
+      if(p.group){p.vx=p.z<-deckEnd?4*p.lean:Math.sign(p.x)*(5+p.tough*3);p.vz=p.z<-deckEnd?-5:p.lean*6}
       p.vy=p.group?3.5+p.tough*2:-.7;
       cracked++;
     }
@@ -1397,7 +1620,7 @@ function shakeDisplay(dt){
 }
 
 function createArena(){
-  buildLogo();buildDeck();buildRails();
+  world.add(cabinet);buildLogo();buildDeck();buildRails();
   const line=railLight,lit=solid(mix(ice,white,.56));
   bat=new THREE.Group();world.add(bat);
   const blade=painted(canvasMap(512,96,(g,w,h)=>{
@@ -1540,9 +1763,9 @@ function fitParty(){
   const density=Math.min(1.5,devicePixelRatio);
   party.width=Math.round(innerWidth*density);party.height=Math.round(innerHeight*density);
   ctx.setTransform(density,0,0,density,0,0);
-  proj.set(-12.72*world.scale.x,.42,-END-.16).project(camera);
+  proj.set(-RAIL_X*world.scale.x,.42,-RAIL_Z).project(camera);
   backLip=(proj.x+1)*innerWidth/2;skyCut=(1-proj.y)*innerHeight/2;
-  proj.set(-12.72*world.scale.x,.42,END+.16).project(camera);
+  proj.set(-RAIL_X*world.scale.x,.42,RAIL_Z).project(camera);
   frontLip=(proj.x+1)*innerWidth/2;tableFoot=(1-proj.y)*innerHeight/2;
 }
 // "Featherweight" — four 8-bar patterns. Each cell is a sixteenth, a tie
@@ -2153,12 +2376,38 @@ function syncSoundControls(){
   $('audio').setAttribute('aria-pressed',String(_muted));
   $('audio').title=(_muted?'Unmute':'Mute')+' (M)';
 }
+function updateModeHint(){
+  const target=preferredMode(),{name,art}=modes[target];
+  const pending=target!==mode;
+  const choice=name+' · '+art[0][0].length+' × '+art[0].length;
+  const reason=preference==='auto'?'Auto follows your screen shape. ':'';
+  $('modeHint').textContent=reason+(pending?'Next game · ':'')+choice+'. Each mode has its own top 10.';
+  $('restartMode').hidden=!(pending&&state==='paused');
+  $('restartMode').textContent='Restart in '+name+' · discard this run';
+}
 function setupSettings(tap){
   const settings=$('settings');
   let resume=false;
+  for(const input of [$('modeAuto'),$('modeSmall'),$('modeLarge')]){
+    input.checked=input.value===preference;
+    input.onchange=()=>{
+      if(!input.checked)return;
+      preference=input.value;
+      saved.set('gameMode',preference);
+      if(state==='title'&&preferredMode()!==mode)reset();
+      updateModeHint();
+    };
+  }
+  $('restartMode').onclick=()=>{
+    if(state!=='paused'||preferredMode()===mode)return;
+    resume=false;
+    settings.close();
+    startRound();
+  };
   $('openSettings').onclick=$('pauseSettings').onclick=()=>{
     resume=state==='playing';
     if(resume)show('paused');
+    updateModeHint();
     settings.showModal();
   };
   $('closeSettings').onclick=()=>settings.close();
@@ -2843,7 +3092,7 @@ function updateEggs(dt){
   let kept=0;
   for(const shot of eggShots){
     const from=shot.z;
-    shot.z-=dt*32;
+    shot.z-=dt*32*travelScale;
     let hit=null;
     for(const b of blocks){
       if(!b.alive||Math.abs(b.x-shot.x)>BW/2+.27)continue;
@@ -3295,8 +3544,12 @@ function drawParty(dt){
   for(const b of balls)if(b.on&&!b.forked){
     proj.set(b.x*world.scale.x,.48,b.z).project(camera);
     const x=(1+proj.x)*w/2,y=(1-proj.y)*h/2;
-    proj.set(b.x*world.scale.x+R*1.35,.48,b.z).project(camera);
-    const radius=(1+proj.x)*w/2-x;
+    proj.set(b.x*world.scale.x+R,.48,b.z).project(camera);
+    // Keep the ball legible on short screens without changing its hitbox.
+    const projectedRadius=(1+proj.x)*w/2-x;
+    const scale=clamp(3/projectedRadius,1,1.8);
+    b.m.scale.set(scale/world.scale.x,scale,scale);
+    const radius=projectedRadius*scale*1.35;
     ctx.moveTo(x+radius,y);ctx.arc(x,y,radius,0,TAU);
   }
   ctx.fill();ctx.restore();
@@ -3341,27 +3594,36 @@ function drawParty(dt){
   shakeDisplay(dt);
 }
 
-// Only finished runs enter the local top ten. The older single best
-// and any higher wave checkpoint have no date, wave or bird breakdown.
+// Keep each mode's scores and unfinished wave record separate. Import the
+// pre-mode list once into Small, the layout it was last played on.
 const scoreLimit=10;
 const validScore=n=>Number.isSafeInteger(n)&&n>0;
 function saveWaveBest(){
-  if(score<=(best??0))return;
-  saved.set('best',score);
-  saved.set('waveBest',{score,version:GAME_VERSION});
+  if(score>(best??0))saved.set('waveBest:'+mode,{score,version:GAME_VERSION});
 }
-function loadScores(){
-  const data=saved.get('highScores',[]);
+function loadScores(id){
+  const key='highScores:'+id;
+  let data=saved.get(key,null);
+  const legacy=id==='small'&&data===null;
+  if(legacy)data=saved.get('highScores',[]);
   const list=Array.isArray(data)?data.filter(r=>validScore(r?.score)):[];
   list.sort((a,b)=>b.score-a.score);
-  if(validScore(best)&&best>(list[0]?.score??0)){
-    const checkpoint=saved.get('waveBest',null);
-    list.unshift({score:best,version:checkpoint?.score===best?checkpoint.version:undefined});
-    saved.set('highScores',list.slice(0,scoreLimit));
+  const checkpoint=saved.get('waveBest:'+id,legacy?saved.get('waveBest',null):null);
+  const record=legacy&&validScore(best)&&best>(checkpoint?.score??0)?{score:best}:checkpoint;
+  const added=validScore(record?.score)&&record.score>(list[0]?.score??0);
+  if(added){
+    list.unshift({score:record.score,version:record.version});
   }
-  return list.slice(0,scoreLimit);
+  list.splice(scoreLimit);
+  if(legacy||added)saved.set(key,list);
+  return list;
 }
-let highScores=loadScores();
+const scoreLists={small:loadScores('small'),large:loadScores('large')};
+function selectScores(){
+  best=scoreLists[mode][0]?.score??null;
+  $('best').textContent=formatScore(best??0);
+  $('modeName').textContent=mode+' screen mode';
+}
 const scoreDate=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
 function showScores(){
   const dialog=$('scoreDialog');
@@ -3370,7 +3632,11 @@ function showScores(){
   renderScores();
   dialog.showModal();
 }
-function renderScores(current=null){
+function renderScores(current=null,id=mode){
+  const highScores=scoreLists[id];
+  $('scoreHeading').textContent=$('scoreDialog').contains($('leaderboard'))?'HIGH SCORES':modes[id].name.toUpperCase()+' · HIGH SCORES';
+  $('scoresSmall').setAttribute('aria-pressed',String(id==='small'));
+  $('scoresLarge').setAttribute('aria-pressed',String(id==='large'));
   const rows=$('scoreRows');
   rows.textContent='';
   $('scoreTable').hidden=!highScores.length;
@@ -3392,21 +3658,22 @@ function renderScores(current=null){
 function finishRun(){
   track('level_end',{success:false});
   track('game_over',{score, birds:rescued, play_seconds:Math.round(playSeconds)});
+  const highScores=scoreLists[mode];
   const entry={score,wave:level+1,birds:rescued,date:Date.now(),version:GAME_VERSION};
   if(validScore(score)){
     highScores.unshift(entry);
     highScores.sort((a,b)=>b.score-a.score);
-    highScores=highScores.slice(0,scoreLimit);
+    highScores.splice(scoreLimit);
   }
   const rank=highScores.indexOf(entry)+1;
-  if(rank)saved.set('highScores',highScores);
+  if(rank)saved.set('highScores:'+mode,highScores);
   endRound(false,{detail:rescued+(rescued===1?' parrot':' parrots')+' caught · Wave '+(level+1)+' · '+formatScore(score)+' points'});
   $('overScores').append($('leaderboard'));
   renderScores(entry);
   if(rank){
     const result=$('over-best');
     result.textContent=(result.textContent?result.textContent+' · ':'')+'Rank #'+rank;
-    if(saved.get('highScores',[])?.[rank-1]?.date!==entry.date)
+    if(saved.get('highScores:'+mode,[])?.[rank-1]?.date!==entry.date)
       $('scoreNote').textContent='Storage unavailable · Scores kept for this session only';
   }
 }
@@ -3414,7 +3681,8 @@ function finishRun(){
 function build(){
   $('pauseEgg').prepend($('eggHud').querySelector('svg').cloneNode(true));
   $('eggReward').textContent=EGG_AMMO+' ×';
-  for(const label of document.querySelectorAll('.gameVersion'))label.textContent='Version '+GAME_VERSION;
+  $('hudVersion').textContent=GAME_VERSION;
+  $('settingsVersion').textContent='Version '+GAME_VERSION;
   for(const [k,v] of Object.entries({night,violet,pink,ice,azure,gold,sun:sunbeam,blush:mix(pink,white,.5)}))document.body.style.setProperty('--'+k,v);
   buildBirds();
   const tap=code=>{
@@ -3425,6 +3693,8 @@ function build(){
   // on keyboard and pointer input if the browser requires a gesture.
   if(!_muted)_unlockSound();
   $('openScores').onclick=$('pauseScores').onclick=showScores;
+  $('scoresSmall').onclick=()=>renderScores(null,'small');
+  $('scoresLarge').onclick=()=>renderScores(null,'large');
   addEventListener('keydown',e=>{
     if(state==='paused'&&e.code==='KeyH'&&!e.repeat)showScores();
   });
@@ -3451,31 +3721,33 @@ function build(){
   createBricks();createArena();makeGear();buildParty();
   dust=new THREE.InstancedMesh(cube,solid(white),490);dust.cursor=0;dust.frustumCulled=false;
   world.add(dust);for(let i=0;i<490;i++)bursts.push({life:0});
-  best=highScores[0]?.score??null;
-  if(best&&saved.get('best',null)!==best)saved.set('best',best);
-  $('best').textContent=formatScore(best??0);
+  selectScores();
 }
 function resized(){
-  // Keep the desktop perspective. Fit the front rail by zooming the entire
-  // projection about the screen midpoint, leaving the sky at full size.
-  const tilt=.97, f=1/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
-  const a=END*Math.sin(tilt)*f,b=END*Math.cos(tilt),h=.766;
-  const distance=(a+Math.sqrt(a*a+h*h*b*b))/h;
-  world.scale.x=.966;
-  const frontWidth=25.8*world.scale.x*f/(distance-b);
-  camera.zoom=Math.min(1,.94*camera.aspect/frontWidth);
+  if(state==='title'&&preferredMode()!==mode)reset();
+  else fitBoard();
+  if($('settings').open)updateModeHint();
+}
+function fitBoard(){
+  // Measure the projected rails once at unit zoom. Fit the full table between
+  // the HUD rows without letting the viewport change the perspective or grid.
+  const {tilt,distance,ratio}=modes[mode];
+  cabinet.scale.z=END/deckEnd;
   camera.position.set(0,distance*Math.sin(tilt),distance*Math.cos(tilt));
-  camera.lookAt(0,0,0);camera.updateMatrixWorld();camera.updateProjectionMatrix();
-  camera.projectionMatrix.elements[9]=2*camera.zoom*(.16+a/(distance+b)-.5);
+  camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  camera.zoom=1;camera.updateProjectionMatrix();
+  const back=proj.set(0,.42,-RAIL_Z).project(camera).y;
+  const front=proj.set(RAIL_X,.42,RAIL_Z).project(camera);
+  const height=(back-front.y)/2,width=front.x*camera.aspect;
+  world.scale.x=height/(ratio*width);
+  const portrait=camera.aspect<=.9;
+  const top=portrait?.175:.155,bottom=camera.aspect<=1.2?.89:.922;
+  camera.zoom=Math.min(bottom-top,.94*camera.aspect*ratio)/height;
+  const center=(top+bottom)/2+camera.zoom*(back+front.y)/4;
+  camera.updateProjectionMatrix();
+  camera.projectionMatrix.elements[9]=2*center-1;
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   world.updateMatrixWorld();
-  // Project the front edge of the bottom row onto the screen midpoint.
-  const ray=proj.set(0,0,0).unproject(camera).sub(camera.position);
-  bottomZ=camera.position.z+(.105-camera.position.y)*ray.z/ray.y-BD/2;
-  if(blocks.length){
-    for(const b of blocks)b.z=rowZ(b.line);
-    refreshBricks();
-  }
   paddleProjection=new THREE.Vector3(world.scale.x,.34,PZ).project(camera).x;
   if(batW)fitPaddle();
   fitParty();
@@ -3492,8 +3764,8 @@ function setBall(ball,x,z,angle,forked=false){
   if(!forked&&!ball.m){
     ball.m=mesh(world,tails.geometry,ballMat,0,.43,0);
     ball.halo=plane(world,0,.6,0,1.95,1.95,ballGlow);
-    ball.m.scale.x=1/world.scale.x;ball.halo.scale.x=1.95/world.scale.x;
   }
+  if(!forked)ball.halo.scale.x=1.95/world.scale.x;
   Object.assign(ball,{x,z,forked,dx:Math.sin(angle),dz:-Math.cos(angle),pierceUntil:0,on:true});ball.trail.length=0;
 }
 // A fork leaves the actual contact point on a separate course. Keep
@@ -3539,7 +3811,7 @@ function addRow(line){
   const active=cols.slice(start,start+blocksQueued);
   for(const i of active){
     const kind=nextKind(),rim=mask[i]==='+';
-    const b={x:(i-(COLS-1)/2)*2.12,z:rowZ(line),col:i,line,alive:true,rim,row:rim?6:Number(mask[i]),
+    const b={x:(i-(COLS-1)/2)*COL_PITCH,z:rowZ(line),col:i,line,alive:true,rim,row:rim?6:Number(mask[i]),
       bird:kind<0?null:makeBird(kind)};
     // Reuse broken block slots even when the new row has a different width.
     const vacant=blocks.findIndex(tile=>!tile.alive);
@@ -3611,6 +3883,12 @@ function startWave(){
   refreshBricks();serve();$('number').textContent=String(level+1).padStart(2,'0');
 }
 function reset(){
+  const next=preferredMode();
+  if(next!==mode){
+    configureBoard(next);
+    selectScores();
+    fitBoard();
+  }
   // Cut queued title notes and start Featherweight on its first downbeat.
   if(tracker){tracker.stop();tracker.step=tracker.heat=0}
   score=level=rescued=0;startWave();ready=false;
@@ -3640,7 +3918,7 @@ function collect(d){
 }
 function updateDrops(dt){
   for(const d of drops)if(d.on){
-    d.z+=dt*6.6;
+    d.z+=dt*6.6*travelScale;
     if(Math.abs(d.z-PZ)<BD/2+.35 && Math.abs(d.x-batX)<batW/2+BW/2)collect(d);
     else if(d.z>END+BD/2)d.on=false;
   }
@@ -3943,7 +4221,7 @@ function update(dt){
       if(!left&&!b.rescue)b.on=false;
       continue;
     }
-    const travel=speed*(1+boost)*dt,steps=Math.ceil(travel/(R*.5));
+    const travel=speed*(1+boost)*dt*travelScale,steps=Math.ceil(travel/(R*.5));
     for(let i=0;i<steps&&b.on&&!b.rescue;i++)advance(b,travel/steps);
   }
   if(left&&!balls.some(b=>b.on)){
