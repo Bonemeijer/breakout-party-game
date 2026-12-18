@@ -53,10 +53,15 @@
     background:linear-gradient(110deg,color-mix(in srgb,var(--bird) 21%,var(--night)),var(--night) 95%);box-shadow:0 .2em .8em #0007}
   .types canvas {width:3.12em;height:3.12em}
   .types b {display:block;font:1000 italic 1.12em/1.35 "Liberation Sans",sans-serif;letter-spacing:.045em;color:var(--bird)}
-  .screen .rule {font:bold min(1.9vh,2.1vw) "Liberation Sans",sans-serif;margin:1.55vh auto;color:var(--soft);text-shadow:0 2px 4px var(--night)}
   #paused>div {padding:4vh 3vw}
-  #pauseActions {display:flex;justify-content:center;flex-wrap:wrap;gap:.65em;font-size:clamp(13px,2.1vmin,18px)}
-  #pauseActions button {min-height:44px}
+  #pauseEgg {display:flex;align-items:center;justify-content:center;gap:.4em;margin:2.2vh auto;font:bold clamp(14px,2.4vmin,20px) monospace}
+  #pauseEgg svg {width:1.35em;height:1.62em}
+  #pauseActions {display:flex;justify-content:center;gap:.5em;font-size:clamp(13px,2.1vmin,18px)}
+  #pauseActions button {min-height:44px;min-width:5.5em;padding:.35em .65em}
+  #pauseScores {color:var(--sun)}
+  #pauseKeys {margin:2vh 0 0;color:var(--soft);font-size:clamp(12px,1.9vmin,16px)}
+  #pauseKeys .leave {margin-left:1.3em}
+  #pauseKeys kbd {color:var(--ice)}
   @media(max-aspect-ratio: 4/5) {
     .types {grid-template-columns:repeat(2,1fr);width:min(69vh,88vw);font-size:min(1.36vh,2.5vw);margin-top:1.2vh}
     .types>div:nth-child(n) {grid-column:span 1}
@@ -65,7 +70,6 @@
     .types canvas {width:2.9em;height:2.9em}
     #title .controls {margin-top:1vh}
     #title .mission {margin-bottom:1vh}
-    .screen .rule {font-size:min(1.8vh,2.7vw)}
   }
   .screen {display:none;place-items:center;text-align:center;background:color-mix(in srgb,var(--night) 60%,transparent)}
   .screen.show {display:grid}
@@ -149,7 +153,7 @@
   #eggCount {font-size:1.38em;margin-left:-.3em}
   #eggClock {color:var(--ice);padding-right:.72em;border-right:1px solid var(--muted)}
   #eggFire {color:white}
-  #eggFire b {color:var(--sun);font:1000 italic 1.15em "Liberation Sans",sans-serif}
+  #eggFire b,#pauseEgg b {color:var(--sun);font:1000 italic 1.15em "Liberation Sans",sans-serif}
   #eggFire kbd {border-color:var(--gold);color:var(--sun)}
   #eggFire .touch {display:none}
   @media(pointer:coarse) {
@@ -210,7 +214,7 @@
     border:1px solid var(--violet);border-radius:16px;box-shadow:0 0 42px color-mix(in srgb,var(--violet) 36%,transparent);
     font-size:clamp(15px,2.1vmin,18px);font-weight:bold}
   #settings::backdrop {background:color-mix(in srgb,var(--night) 73%,transparent)}
-  body:has(#settings[open]) #paused {display:none}
+  body:has(dialog[open]) #paused {display:none}
   #settings h2 {margin:0 0 .65em;text-align:center;font-size:1.75em;font-style:italic;letter-spacing:.04em}
   #settings label,#settingsMute {display:flex;align-items:center;justify-content:space-between;width:100%}
   #settings output {font:bold 1.15em monospace;color:var(--ice)}
@@ -291,14 +295,13 @@
 <div id="paused" class="screen"><div>
   <h1>PAUSED</h1>
   <div class="types" id="pauseTypes"></div>
-  <p class="rule">Only the original ball can split. Orange diamonds can pierce and are safe to miss.</p>
-  <p>Each egg adds 5 shots and 7 seconds. Tap or hold <span class="key">Space</span> to fire the EGG-K-47.</p>
-  <p>Press <span class="key">Esc</span> to resume</p>
+  <p id="pauseEgg">= <span id="eggReward"></span> <b>EGG-K-47</b></p>
   <div id="pauseActions">
-    <button id="pauseGuide">? &nbsp; Rules &amp; controls</button>
+    <button id="pauseGuide">Help</button>
+    <button id="pauseScores" aria-haspopup="dialog" aria-controls="scoreDialog">High scores</button>
     <button id="pauseSettings" aria-haspopup="dialog" aria-controls="settings">Settings</button>
   </div>
-  <p class="leave">Press <span class="key">Q</span> to go back to Game Vibes</p>
+  <p id="pauseKeys"><kbd>Esc</kbd> Resume <span class="leave"><kbd>Q</kbd> Back to Game Vibes</span></p>
 </div></div>
 
 <div id="over" class="screen"><div>
@@ -354,7 +357,7 @@
     <tr><td class="key">← → / A D / Mouse</td><td>Move the paddle</td></tr>
     <tr><td class="key">Space / Click / Tap</td><td>Launch, fire eggs, collect the bonus or replay</td></tr>
     <tr><td class="key">Esc / P</td><td>Pause or resume. Press Q while paused to exit.</td></tr>
-    <tr><td class="key">H</td><td>View the local top 10 from the title screen</td></tr>
+    <tr><td class="key">H</td><td>View the local top 10 on the title or pause screen</td></tr>
     <tr><td class="key">M</td><td>Mute or unmute. Use the gear to adjust volume.</td></tr>
     <tr><td class="key">?</td><td>Open help on the title or pause screen</td></tr>
   </table>
@@ -2195,8 +2198,7 @@ function setupSettings(tap){
 }
 function screenInput(code){
   if(state==='title'&&code==='KeyH'){
-    renderScores();
-    $('scoreDialog').showModal();
+    showScores();
     return true;
   }
   if(state!=='title'||code!=='KeyT'||_muted)return false;
@@ -3298,6 +3300,13 @@ function loadScores(){
 }
 let highScores=loadScores();
 const scoreDate=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+function showScores(){
+  const dialog=$('scoreDialog');
+  // Game over shares the same leaderboard with this dialog.
+  dialog.prepend($('leaderboard'));
+  renderScores();
+  dialog.showModal();
+}
 function renderScores(current=null){
   const rows=$('scoreRows');
   rows.textContent='';
@@ -3340,6 +3349,8 @@ function finishRun(){
 }
 
 function build(){
+  $('pauseEgg').prepend($('eggHud').querySelector('svg').cloneNode(true));
+  $('eggReward').textContent=EGG_AMMO+' ×';
   for(const label of document.querySelectorAll('.gameVersion'))label.textContent='Version '+GAME_VERSION;
   for(const [k,v] of Object.entries({night,violet,pink,ice,azure,gold,sun:sunbeam,blush:mix(pink,white,.5)}))document.body.style.setProperty('--'+k,v);
   buildBirds();
@@ -3350,10 +3361,17 @@ function build(){
   // Start automatically where autoplay is available. The frame retries
   // on keyboard and pointer input if the browser requires a gesture.
   if(!_muted)_unlockSound();
-  $('openScores').onclick=()=>tap('KeyH');
+  $('openScores').onclick=$('pauseScores').onclick=showScores;
+  addEventListener('keydown',e=>{
+    if(state==='paused'&&e.code==='KeyH'&&!e.repeat)showScores();
+  });
   const dialog=$('scoreDialog');
   $('closeScores').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>{
+    if(state==='paused'&&(e.code==='KeyQ'||e.code==='KeyP')){
+      dialog.close();
+      return;
+    }
     // Native Escape dismisses the dialog without leaving Game Vibes.
     e.stopPropagation();
     if(e.code==='KeyH'&&!e.repeat)dialog.close();

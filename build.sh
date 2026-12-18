@@ -90,7 +90,7 @@ fi
 
 sed -e 's|src="\.\./three\.min\.js"|src="./three.min.js"|g' \
     -e "/GAME_VERSION/s|__DEV__|$version|" \
-    -e 's|to go back to Game Vibes|to go back to the previous page|' \
+    -e 's|Back to Game Vibes|Back to previous page|' \
     -e '/<meta name="description"/d' \
     -e "/<title>/r $output/meta.html" \
     "$game/index.html" > "$output/index.html"
